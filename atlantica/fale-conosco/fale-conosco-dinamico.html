@@ -1,0 +1,258 @@
+<!-- [bgcom] Fale conosco dinâmico - Toalhas Atlântica (16/12/2026). Troca o formulário da página /fale-conosco. Para voltar ao antigo, apague deste comentário até o fim. Desenvolvido por BGCOM. -->
+<style>
+html.bgfc-carregando form.ajax-default{visibility:hidden}
+#bgfc{background:#F7F3EB;color:#3d3a35;border:1px solid #E9DFCF;border-top:3px solid #D77A58;border-radius:18px;padding:28px 28px 30px;font-family:'Avenir Next LT Pro','Avenir Next','Public Sans',Arial,sans-serif}
+#bgfc *{box-sizing:border-box}
+#bgfc .f-barra{height:4px;border-radius:4px;background:#E9DFCF;margin:0 0 22px;overflow:hidden}
+#bgfc .f-barra i{display:block;height:100%;width:0;background:#356C80;border-radius:4px;transition:width .3s ease}
+#bgfc .f-tela{display:none}
+#bgfc .f-tela.ativa{display:block;animation:bgfc-in .25s ease-out}
+@keyframes bgfc-in{from{transform:translateX(10px)}to{transform:none}}
+#bgfc .f-passo{font-size:12px;font-weight:600;color:#B4512F;margin:0 0 8px;letter-spacing:.12em;text-transform:uppercase}
+#bgfc h2{font-family:'Bodoni Moda',Georgia,serif;font-size:29px;font-weight:500;line-height:1.2;margin:0 0 8px;color:#2b2925;letter-spacing:0;text-transform:none}
+#bgfc p{font-size:16px;line-height:1.5;color:#5b564e;margin:0 0 18px}
+#bgfc .f-op{display:block;width:100%;text-align:left;font-family:inherit;font-size:17px;font-weight:500;color:#2b2925;background:#fff;border:1px solid #E9DFCF;border-radius:12px;padding:15px 16px;margin:0 0 10px;cursor:pointer;transition:border-color .15s,background .15s}
+#bgfc .f-op:hover,#bgfc .f-op:focus-visible{border-color:#356C80;outline:none}
+#bgfc .f-op.marcada{border-color:#356C80;background:#e6eef0}
+#bgfc .f-op.sec{background:transparent;border:0;border-bottom:1px solid #E9DFCF;border-radius:0;color:#5b564e;font-size:15px;padding:12px 4px;margin:0}
+#bgfc .f-op.sec:hover,#bgfc .f-op.sec:focus-visible{color:#356C80;border-bottom-color:#356C80}
+#bgfc .f-grade{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#bgfc .f-cheio{grid-column:1/-1}
+#bgfc label.f-rot{display:block;font-size:14px;color:#5b564e;margin:0 0 5px}
+#bgfc .f-in{width:100%;font-family:inherit;font-size:16px;color:#2b2925;background:#fff;border:1px solid #d9cdb9;border-radius:10px;padding:12px 13px;margin:0 0 14px;outline:none;height:auto}
+#bgfc textarea.f-in{min-height:104px;resize:vertical}
+#bgfc .f-in:focus{border-color:#356C80;box-shadow:0 0 0 3px rgba(53,108,128,.14)}
+#bgfc .f-erro{color:#b3412a;font-size:14px;min-height:20px;margin:0 0 8px}
+#bgfc .f-aceite{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#5b564e;line-height:1.45;margin:2px 0 12px;cursor:pointer}
+#bgfc .f-aceite input{margin-top:2px;width:17px;height:17px;flex:0 0 17px;accent-color:#356C80}
+#bgfc a{color:#356C80;text-decoration:underline}
+#bgfc .f-acoes{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#bgfc .f-btn{font-family:inherit;font-size:16px;font-weight:600;color:#F7F3EB;background:#356C80;border:0;border-radius:999px;padding:14px 28px;cursor:pointer;text-decoration:none;display:inline-block}
+#bgfc .f-btn:hover{background:#2d5b6c;color:#F7F3EB}
+#bgfc .f-btn:focus-visible{outline:3px solid #D77A58;outline-offset:3px}
+#bgfc .f-btn:disabled{opacity:.6;cursor:default}
+#bgfc .f-voltar{background:none;border:0;color:#6f695f;font-family:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 0}
+#bgfc .f-resumo{background:#fff;border:1px solid #E9DFCF;border-radius:12px;padding:12px 14px;font-size:15px;color:#3d3a35}
+#bgfc .f-contatos{font-size:17px;line-height:1.9}
+#bgfc .f-isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@media (max-width:640px){#bgfc{padding:22px 18px 24px}#bgfc h2{font-size:25px}#bgfc .f-grade{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#bgfc .f-tela.ativa{animation:none}#bgfc .f-barra i{transition:none}}
+</style>
+<script>
+(function () {
+  if (!/^\/fale-conosco\/?$/.test(location.pathname) || window.__bgfc) return;
+  window.__bgfc = 1;
+  var raiz = document.documentElement;
+  raiz.classList.add("bgfc-carregando");
+  // Se algo falhar, o formulário antigo volta a aparecer.
+  setTimeout(function () { raiz.classList.remove("bgfc-carregando"); }, 3000);
+
+  var ENDPOINT = "https://rqhxjargztjjhdqcvdyn.supabase.co/functions/v1/botao-whatsapp-lead?cliente=atlantica";
+  var WA = "5547992740104", WA_SUFALU = "554732556130";
+  var teste = /[?&]bgcom_teste=1/.test(location.search);
+  var UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+  var SEG = { revenda: "Revenda (loja ou rede)", hotelaria: "Hotelaria e saúde", brindes: "Brindes corporativos" };
+  var ETAPA = { servico: 0, contato: 25, empresa: 50, revenda: 75, hotelaria: 75, brindes: 75, envio: 90, fim: 100 };
+  var c = { caminho: "" }, enviando = false, emailEnviado = false;
+
+  function voltar(para) { return '<button class="f-voltar" type="button" data-volta="' + para + '">Voltar</button>'; }
+  function campo(id, rotulo, attrs, cheio) { return "<div" + (cheio ? ' class="f-cheio"' : "") + '><label class="f-rot" for="bgfc-' + id + '">' + rotulo + '</label><input class="f-in" id="bgfc-' + id + '" ' + attrs + "></div>"; }
+  function tela(t, passo, titulo, miolo) { return '<section class="f-tela" data-t="' + t + '">' + (passo ? '<div class="f-passo">' + passo + "</div>" : "") + "<h2 tabindex=\"-1\">" + titulo + "</h2>" + miolo + "</section>"; }
+  function acoes(prox, volta) { return '<div class="f-erro" role="alert"></div><div class="f-acoes"><button class="f-btn" type="button" data-prox="' + prox + '">Continuar</button>' + voltar(volta) + "</div>"; }
+  function wa(numero, txt) { return "https://wa.me/" + numero + "?text=" + encodeURIComponent(txt); }
+
+  var html =
+    '<div class="f-barra" aria-hidden="true"><i></i></div>' +
+    tela("servico", "", "Como podemos te ajudar?",
+      "<p>Leva menos de um minuto. O time comercial da Atlântica responde em seguida.</p>" +
+      '<button class="f-op" type="button" data-c="revenda">Quero revender na minha loja</button>' +
+      '<button class="f-op" type="button" data-c="hotelaria">Hotel, pousada, motel ou saúde</button>' +
+      '<button class="f-op" type="button" data-c="brindes">Brindes corporativos</button>' +
+      '<button class="f-op sec" type="button" data-c="cliente">Já sou cliente Atlântica</button>' +
+      '<button class="f-op sec" type="button" data-c="pf">Quero comprar para a minha casa</button>' +
+      '<button class="f-op sec" type="button" data-c="outro">Outro assunto</button>') +
+    tela("contato", "Passo 1 de 4", "Como podemos te chamar?",
+      '<div class="f-grade">' + campo("nome", "Nome", 'type="text" autocomplete="name" placeholder="Nome e sobrenome"', 1) +
+      campo("email", "E-mail", 'type="email" autocomplete="email" placeholder="nome@empresa.com.br"') +
+      campo("tel", "WhatsApp com DDD", 'type="tel" inputmode="tel" autocomplete="tel" placeholder="(47) 99999-9999"') + "</div>" +
+      '<input class="f-isca" id="bgfc-site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' + acoes("contato", "servico")) +
+    tela("empresa", "Passo 2 de 4", "Qual é a sua empresa?",
+      '<div class="f-grade">' + campo("emp", "Empresa", 'type="text" autocomplete="organization" placeholder="Razão social ou nome fantasia"', 1) +
+      campo("cnpj", "CNPJ", 'type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"', 1) +
+      campo("cidade", "Cidade", 'type="text" autocomplete="address-level2" placeholder="Cidade"') +
+      '<div><label class="f-rot" for="bgfc-uf">Estado</label><select class="f-in" id="bgfc-uf"><option value="">Selecione</option>' +
+      UFS.map(function (u) { return "<option>" + u + "</option>"; }).join("") + "</select></div></div>" + acoes("empresa", "contato")) +
+    tela("revenda", "Passo 3 de 4", "Qual linha interessa à sua loja?",
+      '<button class="f-op" type="button" data-v="Linha Banho">Linha Banho</button><button class="f-op" type="button" data-v="Linha Cama">Linha Cama</button><button class="f-op" type="button" data-v="Banho e Cama">Banho e Cama</button>' +
+      '<div class="f-acoes">' + voltar("empresa") + "</div>") +
+    tela("hotelaria", "Passo 3 de 4", "Quantos quartos tem o estabelecimento?",
+      "<p>Para hotelaria e saúde, trabalhamos a linha de banho, com a Coleção Hotel A.</p>" +
+      campo("quartos", "Quartos (UHs) ou leitos", 'type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 40"') + acoes("hotelaria", "empresa")) +
+    tela("brindes", "Passo 3 de 4", "Quantas peças você precisa?",
+      "<p>Toalhas com a marca da sua empresa. Uma estimativa já ajuda.</p>" +
+      campo("pecas", "Quantidade aproximada de peças", 'type="text" inputmode="numeric" maxlength="7" placeholder="Ex.: 300"') + acoes("brindes", "empresa")) +
+    tela("envio", "Passo 4 de 4", "Quer contar mais alguma coisa?",
+      '<p class="f-resumo" id="bgfc-resumo"></p><label class="f-rot" for="bgfc-msg">Mensagem (opcional)</label><textarea class="f-in" id="bgfc-msg" maxlength="2000" placeholder="Prazo, produtos, dúvidas"></textarea>' +
+      '<label class="f-aceite"><input type="checkbox" id="bgfc-aceite"><span>Quero receber contato da Atlântica sobre este pedido e concordo com a <a href="/politica-de-privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span></label>' +
+      '<div class="f-erro" role="alert"></div><div class="f-acoes"><button class="f-btn" type="button" id="bgfc-enviar">Enviar</button><button class="f-voltar" type="button" id="bgfc-volta-det">Voltar</button></div>') +
+    tela("fim", "", "Solicitação enviada",
+      '<p>Seus dados chegaram ao time comercial da Atlântica. Se preferir adiantar a conversa, chame pelo WhatsApp.</p><div class="f-acoes"><a class="f-btn" id="bgfc-wa" target="_blank" rel="noopener" href="#">Falar pelo WhatsApp</a></div>') +
+    tela("cliente", "", "Que bom falar com você!",
+      "<p>Para pedidos, boletos e ocorrências, fale com o atendimento da Atlântica.</p>" +
+      '<p class="f-contatos"><a href="mailto:sac@toalhasatlantica.com.br">sac@toalhasatlantica.com.br</a></p><div class="f-acoes"><a class="f-btn" target="_blank" rel="noopener" href="' + wa(WA, "Olá, estive no site. Já sou cliente Atlântica e preciso de ajuda.") + '">Abrir o WhatsApp</a>' + voltar("servico") + "</div>") +
+    tela("pf", "", "Compras para a sua casa",
+      "<p>Para consumidor final, as peças Atlântica são vendidas pelas lojas Sufalu. Fale com elas pelo WhatsApp.</p>" +
+      '<div class="f-acoes"><a class="f-btn" target="_blank" rel="noopener" href="' + wa(WA_SUFALU, "Olá! Vim pelo site da Atlântica e quero comprar para a minha casa.") + '">Falar com a Sufalu</a>' + voltar("servico") + "</div>") +
+    tela("outro", "", "Fale com a gente",
+      "<p>Para os demais assuntos, escreva ou ligue para a Atlântica.</p>" +
+      '<p class="f-contatos"><a href="mailto:contato@toalhasatlantica.com.br">contato@toalhasatlantica.com.br</a><br><a href="tel:+554732555000">(47) 3255-5000</a></p><div class="f-acoes">' + voltar("servico") + "</div>");
+
+  var caixa;
+  function $(id) { return document.getElementById("bgfc-" + id); }
+  function limpa(v) { return String(v || "").replace(/^\s+|\s+$/g, ""); }
+  function num(v) { return String(v || "").replace(/\D/g, ""); }
+  function mostra(t, inicial) {
+    var ts = caixa.querySelectorAll(".f-tela"), ativa = null;
+    for (var i = 0; i < ts.length; i++) { var sim = ts[i].getAttribute("data-t") === t; ts[i].classList.toggle("ativa", sim); if (sim) ativa = ts[i]; }
+    caixa.querySelector(".f-barra i").style.width = (ETAPA[t] || 0) + "%";
+    if (inicial || !ativa) return;
+    var foco = ativa.querySelector("input:not(.f-isca):not([type=checkbox]),select") || ativa.querySelector("h2");
+    try { foco.focus({ preventScroll: true }); } catch (e) { foco.focus(); }
+    var r = caixa.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) window.scrollTo({ top: r.top + window.pageYOffset - 110, behavior: "smooth" });
+  }
+  function erro(t, msg) { var el = caixa.querySelector('.f-tela[data-t="' + t + '"] .f-erro'); if (el) el.textContent = msg || ""; return false; }
+  function evento(nome, extra) {
+    try { window.dataLayer = window.dataLayer || []; var o = { event: nome }; for (var k in extra) o[k] = extra[k]; window.dataLayer.push(o); } catch (e) {}
+    try { if (typeof window.gtag === "function") window.gtag("event", nome, extra || {}); } catch (e) {}
+  }
+  function cnpjOk(v) {
+    if (v.length !== 14 || /^(\d)\1{13}$/.test(v)) return false;
+    function dv(b) { var p = b.length - 7, s = 0; for (var i = b.length; i >= 1; i--) { s += +b.charAt(b.length - i) * p--; if (p < 2) p = 9; } var r = s % 11; return r < 2 ? 0 : 11 - r; }
+    return dv(v.substring(0, 12)) === +v.charAt(12) && dv(v.substring(0, 13)) === +v.charAt(13);
+  }
+  function utms() {
+    var o = {}, nomes = "utm_source utm_medium utm_campaign utm_content utm_term gclid fbclid".split(" "), i, p, m;
+    var ck = document.cookie.split(";");
+    for (i = 0; i < ck.length; i++) { p = ck[i].replace(/^\s+/, "").split("="); if (nomes.indexOf(p[0]) > -1) { try { o[p[0]] = decodeURIComponent(p.slice(1).join("=")); } catch (e) {} } }
+    for (i = 0; i < nomes.length; i++) { m = location.search.match(new RegExp("[?&]" + nomes[i] + "=([^&]*)")); if (m) { try { o[nomes[i]] = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {} } }
+    return o;
+  }
+  function rdtrk() { var m = document.cookie.match(/(?:^|; )rdtrk=([^;]+)/); if (!m) return ""; try { return JSON.parse(decodeURIComponent(m[1])).id || ""; } catch (e) { return ""; } }
+  function detalhe() {
+    if (c.caminho === "revenda") return "Interesse: " + c.linha;
+    if (c.caminho === "hotelaria") return "Quartos ou leitos: " + c.quartos;
+    return "Quantidade de peças: " + c.pecas;
+  }
+  function resumo() { $("resumo").textContent = c.empresa + ", " + c.cidade + " (" + c.uf + "). " + SEG[c.caminho] + ". " + detalhe() + "."; mostra("envio"); }
+  function proximo(t) {
+    if (t === "contato") {
+      c.nome = limpa($("nome").value); c.email = $("email").value.replace(/\s+/g, "").toLowerCase(); c.telefone = num($("tel").value);
+      if (c.nome.length < 2) return erro(t, "Digite o seu nome.");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return erro(t, "Digite um e-mail válido.");
+      if (c.telefone.length < 10) return erro(t, "Digite o WhatsApp com DDD.");
+      erro(t, ""); mostra("empresa");
+    } else if (t === "empresa") {
+      c.empresa = limpa($("emp").value); c.cnpj = num($("cnpj").value); c.cidade = limpa($("cidade").value); c.uf = $("uf").value;
+      if (c.empresa.length < 2) return erro(t, "Digite o nome da empresa.");
+      if (!cnpjOk(c.cnpj)) return erro(t, "CNPJ inválido. Confira os números.");
+      if (c.cidade.length < 2) return erro(t, "Digite a cidade.");
+      if (!c.uf) return erro(t, "Selecione o estado.");
+      erro(t, ""); mostra(c.caminho);
+    } else if (t === "hotelaria") {
+      c.quartos = String(+num($("quartos").value) || "");
+      if (!c.quartos) return erro(t, "Informe a quantidade de quartos ou leitos.");
+      erro(t, ""); resumo();
+    } else if (t === "brindes") {
+      c.pecas = String(+num($("pecas").value) || "");
+      if (!c.pecas) return erro(t, "Informe uma quantidade aproximada.");
+      erro(t, ""); resumo();
+    }
+  }
+  // E-mail para contato@, o mesmo envio do formulário antigo do site.
+  function paraEmail(msg) {
+    if (teste || emailEnviado) return;
+    emailEnviado = true;
+    var d = { name: c.nome, email: c.email, phone: c.telefone, city: c.cidade, state: c.uf, tipo: "juridica", documento: c.cnpj, agree: "1", action: "enviar-email",
+      message: "Empresa: " + c.empresa + "\n" + SEG[c.caminho] + ". " + detalhe() + (msg ? "\nMensagem: " + msg : "") };
+    var corpo = Object.keys(d).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(d[k]); }).join("&");
+    try {
+      fetch("/ajax", { method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest" }, body: corpo })
+        .catch(function () { emailEnviado = false; });
+    } catch (e) { emailEnviado = false; }
+  }
+  function enviar() {
+    if (enviando) return;
+    if (!$("aceite").checked) return erro("envio", "Marque o aceite para enviar.");
+    erro("envio", "");
+    enviando = true;
+    var b = $("enviar"), msg = limpa($("msg").value);
+    b.disabled = true; b.textContent = "Enviando...";
+    var corpo = { canal: "fale-conosco", caminho: c.caminho, nome: c.nome, email: c.email, telefone: c.telefone, empresa: c.empresa, cnpj: c.cnpj, uf: c.uf, cidade: c.cidade,
+      linha: c.linha || "", quartos: c.quartos || "", pecas: c.pecas || "", mensagem: msg, pagina: location.href, utm: utms(), rdtrk: rdtrk(), teste: teste, site: $("site").value };
+    fetch(ENDPOINT, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error("recusado");
+        paraEmail(msg);
+        evento(teste ? "lead_fale_conosco_teste" : "lead_fale_conosco", { caminho: c.caminho });
+        if (!teste) { try { if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "fale_conosco_" + c.caminho }); } catch (e) {} }
+        $("wa").href = wa(WA, "Olá, enviei meus dados pelo Fale conosco do site. Sou " + c.nome + ", da " + c.empresa + " (" + c.uf + "). " + SEG[c.caminho] + ". " + detalhe() + ".");
+        mostra("fim");
+      })
+      .catch(function () {
+        paraEmail(msg);
+        erro("envio", "Não foi possível concluir o envio. Tente de novo ou ligue para (47) 3255-5000.");
+      })
+      .then(function () { enviando = false; b.disabled = false; b.textContent = "Enviar"; });
+  }
+
+  function montar() {
+    var antigo = document.getElementById("btnEnviarFormContato");
+    antigo = antigo && antigo.closest ? antigo.closest("form") : null;
+    if (!antigo) { raiz.classList.remove("bgfc-carregando"); return; }
+    caixa = document.createElement("div");
+    caixa.id = "bgfc";
+    caixa.innerHTML = html;
+    antigo.parentNode.insertBefore(caixa, antigo);
+    antigo.style.display = "none";
+    raiz.classList.remove("bgfc-carregando");
+    mostra("servico", true);
+
+    $("cnpj").addEventListener("input", function () {
+      var v = num(this.value).slice(0, 14);
+      this.value = v.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+    });
+    $("tel").addEventListener("input", function () {
+      var v = num(this.value).replace(/^0+/, "");
+      if (v.length > 11 && v.substring(0, 2) === "55") v = v.substring(2);
+      v = v.slice(0, 11);
+      this.value = v.length > 10 ? v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3") : v.replace(/^(\d{2})(\d{0,4})(\d{0,4}).*/, "($1) $2-$3").replace(/-$/, "");
+    });
+    $("enviar").addEventListener("click", enviar);
+    $("volta-det").addEventListener("click", function () { mostra(c.caminho); });
+    caixa.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "checkbox") return;
+      var b = caixa.querySelector(".f-tela.ativa [data-prox]");
+      if (b) { e.preventDefault(); b.click(); }
+    });
+    caixa.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      var op = b.getAttribute("data-c"), v = b.getAttribute("data-v");
+      if (op) {
+        c.caminho = op; c.linha = c.quartos = c.pecas = "";
+        mostra(SEG[op] ? "contato" : op);
+      } else if (b.getAttribute("data-prox")) proximo(b.getAttribute("data-prox"));
+      else if (b.getAttribute("data-volta")) mostra(b.getAttribute("data-volta"));
+      else if (v) {
+        var irmas = b.parentNode.querySelectorAll(".f-op");
+        for (var i = 0; i < irmas.length; i++) irmas[i].classList.toggle("marcada", irmas[i] === b);
+        c.linha = v;
+        setTimeout(resumo, 160);
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
+})();
+</script>

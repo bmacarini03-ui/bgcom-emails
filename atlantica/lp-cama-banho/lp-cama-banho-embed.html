@@ -456,7 +456,7 @@ html{scroll-behavior:smooth}
         <div class="campos">
           <div class="campo cheio"><label for="f-nome">Nome completo</label><input id="f-nome" name="name" required autocomplete="name"></div>
           <div class="campo"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
-          <div class="campo"><label for="f-whats">WhatsApp</label><input id="f-whats" name="mobile_phone" type="tel" required inputmode="tel" placeholder="(00) 00000-0000" maxlength="15" autocomplete="tel"></div>
+          <div class="campo"><label for="f-whats">WhatsApp</label><input id="f-whats" name="mobile_phone" type="tel" required inputmode="tel" placeholder="(00) 00000-0000" maxlength="22" autocomplete="tel"></div>
           <div class="campo"><label for="f-empresa">Empresa</label><input id="f-empresa" name="company_name" required autocomplete="organization"></div>
           <div class="campo"><label for="f-cnpj">CNPJ</label><input id="f-cnpj" name="cnpj" required inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18"></div>
           <div class="campo"><label for="f-uf">Estado</label>
@@ -482,7 +482,7 @@ html{scroll-behavior:smooth}
         <span class="eyebrow">Recebemos o seu contato</span>
         <h3>Obrigado!</h3>
         <p>Nossa equipe comercial vai continuar a conversa com você. Se o WhatsApp não abriu sozinho, toque no botão abaixo.</p>
-        <a class="btn btn-primario" id="atl-whats" href="https://wa.me/554792740104" target="_blank" rel="noopener">Abrir o WhatsApp</a>
+        <a class="btn btn-primario" id="atl-whats" href="https://wa.me/5547992740104" target="_blank" rel="noopener">Abrir o WhatsApp</a>
       </div>
     </div>
   </div>
@@ -503,7 +503,7 @@ html{scroll-behavior:smooth}
 
 <script>
 (function(){
-  var WHATS = '554792740104';
+  var WHATS = '5547992740104';
   var f = document.getElementById('atl-form');
   if(!f) return;
   var cnpj = document.getElementById('f-cnpj'), tel = document.getElementById('f-whats');
@@ -526,7 +526,10 @@ html{scroll-behavior:smooth}
   });
   cnpj.setCustomValidity('Informe um CNPJ válido');
   tel.addEventListener('input', function(){
-    var n = tel.value.replace(/\D/g,'').slice(0,11), o = n;
+    var n = tel.value.replace(/\D/g,'').replace(/^0+/,'');
+    if(n.length > 11 && n.slice(0,2) === '55') n = n.slice(2);
+    n = n.slice(0,11);
+    var o = n;
     if(n.length > 0) o = '(' + n.slice(0,2);
     if(n.length >= 3) o += ') ' + n.slice(2, n.length > 10 ? 7 : 6);
     if(n.length >= 7) o += '-' + n.slice(n.length > 10 ? 7 : 6);
@@ -547,11 +550,26 @@ html{scroll-behavior:smooth}
     return 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(l.join('\n'));
   }
 
+  // Lead direto no CRM do Painel, com todos os campos (16/12/2026). O RD continua recebendo pela integração de formulários.
+  function paraCrm(){
+    var g = function(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    var utm = {}, nomes = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'];
+    nomes.forEach(function(n){
+      var m = location.search.match(new RegExp('[?&]' + n + '=([^&]*)')), k = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+      var v = m ? m[1].replace(/\+/g, ' ') : (k ? k[1] : '');
+      if(v){ try { utm[n] = decodeURIComponent(v); } catch(e) {} }
+    });
+    var corpo = {canal:'lp-cama-banho', nome:g('f-nome'), email:g('f-email'), telefone:g('f-whats'), empresa:g('f-empresa'), cnpj:g('f-cnpj'),
+      uf:g('f-uf'), cidade:g('f-cidade'), linha:linha(), pagina:location.href, utm:utm, teste:/[?&]bgcom_teste=1/.test(location.search)};
+    try { fetch('https://rqhxjargztjjhdqcvdyn.supabase.co/functions/v1/botao-whatsapp-lead?cliente=atlantica', {method:'POST', keepalive:true, headers:{'content-type':'application/json'}, body:JSON.stringify(corpo)}).catch(function(){}); } catch(e) {}
+  }
+
   document.getElementById('f-enviar').addEventListener('click', function(){
     if(!f.checkValidity()){ f.reportValidity(); }
   });
   f.addEventListener('submit', function(){
     if(!f.checkValidity()) return;
+    paraCrm();
     var link = mensagem();
     document.getElementById('atl-whats').href = link;
     var janela = window.open(link, '_blank');
@@ -563,5 +581,273 @@ html{scroll-behavior:smooth}
     if(window.dataLayer) window.dataLayer.push({event:'lp_cama_banho_envio', linha_interesse: linha()});
     return janela;
   });
+})();
+</script>
+<!-- [bgcom] Botão de WhatsApp qualificado - Toalhas Atlântica (14/12/2026). Desenvolvido por BGCOM. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&display=swap" rel="stylesheet">
+<style>
+/* KV Atlântica: marfim #F7F3EB, areia #E9DFCF, paleta Verão #356C80 #8AB7AA #D77A58; Bodoni Moda nos destaques */
+#bgwa-fab{position:fixed;right:22px;bottom:22px;z-index:2147483000;width:62px;height:62px;border-radius:50%;border:0;background:#356C80;box-shadow:0 10px 28px rgba(53,108,128,.38);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s ease,background .2s ease}
+#bgwa-fab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(53,108,128,.35)}
+#bgwa-fab:hover{transform:scale(1.05);background:#2d5b6c}
+#bgwa-fab:focus-visible{outline:3px solid #D77A58;outline-offset:4px}
+#bgwa-fab svg{width:31px;height:31px;fill:#F7F3EB}
+#bgwa{position:fixed;right:22px;bottom:96px;z-index:2147483001;width:384px;max-width:calc(100vw - 24px);max-height:calc(100vh - 124px);overflow:auto;background:#F7F3EB;color:#3d3a35;border-radius:18px;box-shadow:0 24px 60px rgba(40,36,30,.28);font-family:'Avenir Next LT Pro','Avenir Next','Public Sans',Arial,sans-serif;display:none}
+#bgwa.aberto{display:block;animation:bgwa-in .22s ease-out}
+@keyframes bgwa-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#bgwa *{box-sizing:border-box}
+#bgwa .bgwa-topo{position:relative;display:flex;align-items:center;justify-content:space-between;padding:16px 18px 14px;background:#E9DFCF;border-bottom:2px solid #D77A58}
+#bgwa .bgwa-topo img{height:38px;width:auto;display:block}
+#bgwa .bgwa-fechar{background:none;border:0;color:#5b564e;font-size:24px;line-height:1;cursor:pointer;padding:2px 6px}
+#bgwa .bgwa-corpo{padding:18px 18px 20px}
+#bgwa .bgwa-tela{display:none}
+#bgwa .bgwa-tela.ativa{display:block}
+#bgwa h3{font-family:'Bodoni Moda',Georgia,serif;font-size:23px;font-weight:500;line-height:1.2;margin:0 0 8px;color:#2b2925;text-transform:none;letter-spacing:0}
+#bgwa p{font-size:14px;line-height:1.5;color:#5b564e;margin:0 0 14px}
+#bgwa .bgwa-passo{font-size:11px;font-weight:600;color:#D77A58;margin-bottom:8px;letter-spacing:.14em;text-transform:uppercase}
+#bgwa .bgwa-op{display:block;width:100%;text-align:left;font-family:inherit;font-size:15px;font-weight:500;color:#2b2925;background:#fff;border:1px solid #E9DFCF;border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;transition:border-color .15s,background .15s}
+#bgwa .bgwa-op:hover,#bgwa .bgwa-op:focus-visible{border-color:#356C80;outline:none}
+#bgwa .bgwa-op.sec{background:transparent;border-color:transparent;border-bottom:1px solid #E9DFCF;border-radius:0;color:#5b564e;font-size:14px;padding:10px 4px;margin:0}
+#bgwa .bgwa-op.sec:hover{color:#356C80;border-bottom-color:#8AB7AA}
+#bgwa .bgwa-op.marcada{border-color:#356C80;background:#e6eef0}
+#bgwa .bgwa-outros{margin-top:12px}
+#bgwa label.bgwa-rot{display:block;font-size:13px;color:#5b564e;margin:0 0 4px}
+#bgwa .bgwa-in{width:100%;font-family:inherit;font-size:16px;font-weight:400;color:#2b2925;background:#fff;border:1px solid #E9DFCF;border-radius:10px;padding:10px 12px;margin:0 0 12px;outline:none;height:auto}
+#bgwa .bgwa-in:focus{border-color:#356C80;box-shadow:0 0 0 3px rgba(53,108,128,.12)}
+#bgwa .bgwa-erro{color:#b3412a;font-size:13px;min-height:16px;margin:-4px 0 8px}
+#bgwa .bgwa-aceite{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#5b564e;line-height:1.45;margin:6px 0 14px;cursor:pointer}
+#bgwa .bgwa-aceite input{margin-top:2px;width:16px;height:16px;flex:0 0 16px;accent-color:#356C80}
+#bgwa .bgwa-aceite a{color:#356C80;text-decoration:underline}
+#bgwa .bgwa-acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
+#bgwa .bgwa-btn{font-family:inherit;font-size:15px;font-weight:600;color:#F7F3EB;background:#356C80;border:0;border-radius:999px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+#bgwa .bgwa-btn:hover{background:#2d5b6c;color:#F7F3EB}
+#bgwa .bgwa-btn.wa svg{width:18px;height:18px;fill:currentColor}
+#bgwa .bgwa-btn:disabled{opacity:.6;cursor:default}
+#bgwa .bgwa-voltar{background:none;border:0;color:#8a8378;font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+#bgwa .bgwa-mail{display:inline-block;font-size:15px;font-weight:600;color:#356C80;border-bottom:1px solid #D77A58;text-decoration:none;margin:2px 0 16px}
+#bgwa .bgwa-isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* o botão do pop-up do RD sai de cena: o código de monitoramento do RD continua no site */
+.rdstation-popup-position-bottom_right.floating-button,.rdstation-popup-js-floating-button{display:none!important}
+@media (max-width:767px){#bgwa-fab{right:14px;bottom:14px;width:56px;height:56px}#bgwa{right:10px;left:10px;bottom:82px;width:auto;max-height:calc(100vh - 100px)}}
+@media (max-width:640px){.bgwa-acima #bgwa-fab{bottom:92px}.bgwa-acima #bgwa{bottom:160px;max-height:calc(100vh - 178px)}}
+@media (prefers-reduced-motion:reduce){#bgwa-fab,#bgwa.aberto{transition:none;animation:none}}
+</style>
+<script>
+(function () {
+  if (window.__bgwa) return;
+  window.__bgwa = 1;
+
+  var ENDPOINT = "https://rqhxjargztjjhdqcvdyn.supabase.co/functions/v1/botao-whatsapp-lead?cliente=atlantica";
+  var WA_COMERCIAL = "5547992740104"; // número oficial do RD Atendimento (o mesmo do pop-up do RD)
+  var WA_SUFALU = "554732556130";    // pessoa física: lojas Sufalu
+  var POLITICA = "https://toalhasatlantica.com.br/politica-de-privacidade";
+  var teste = /[?&]bgcom_teste=1/.test(location.search);
+  var UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+  var NOME = { revenda: "revenda", hotelaria: "hotelaria", brindes: "brindes corporativos" };
+  var c = { caminho: "" };
+  var enviado = false;
+
+  var svg = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
+  var opcoesUf = '<option value="">Selecione</option>' + UFS.map(function (u) { return '<option value="' + u + '">' + u + "</option>"; }).join("");
+  var voltar = function (para) { return '<button class="bgwa-voltar" type="button" data-volta="' + para + '">Voltar</button>'; };
+
+  var html =
+    '<button id="bgwa-fab" type="button" aria-label="Falar com a Atlântica pelo WhatsApp" aria-expanded="false" aria-controls="bgwa">' + svg + "</button>" +
+    '<div id="bgwa" role="dialog" aria-modal="false" aria-labelledby="bgwa-t1">' +
+    '<div class="bgwa-topo"><img src="https://rqhxjargztjjhdqcvdyn.supabase.co/storage/v1/object/public/portal-logos/ed77b6c2-c0cb-4793-935b-6c1190445ce6/logo-1796736849433.png" alt="Atlântica, Cores do Brasil" width="111" height="38"><button class="bgwa-fechar" type="button" aria-label="Fechar">&times;</button></div>' +
+    '<div class="bgwa-corpo">' +
+    // escolha do caminho
+    '<section class="bgwa-tela ativa" data-t="servico"><h3 id="bgwa-t1">Como podemos te ajudar?</h3>' +
+    "<p>Responda 3 perguntas rápidas e siga para a conversa com o time comercial da Atlântica.</p>" +
+    '<button class="bgwa-op" type="button" data-c="revenda">Quero revender na minha loja</button>' +
+    '<button class="bgwa-op" type="button" data-c="hotelaria">Hotel, pousada, motel ou saúde</button>' +
+    '<button class="bgwa-op" type="button" data-c="brindes">Brindes corporativos</button>' +
+    '<div class="bgwa-outros"><button class="bgwa-op sec" type="button" data-c="cliente">Já sou cliente Atlântica</button>' +
+    '<button class="bgwa-op sec" type="button" data-c="pf">Quero comprar para a minha casa</button></div></section>' +
+    // passo 1
+    '<section class="bgwa-tela" data-t="contato"><div class="bgwa-passo">Passo 1 de 3</div><h3>Como podemos te chamar?</h3>' +
+    '<label class="bgwa-rot" for="bgwa-nome">Nome</label><input class="bgwa-in" id="bgwa-nome" type="text" autocomplete="name" placeholder="Nome e sobrenome">' +
+    '<label class="bgwa-rot" for="bgwa-email">E-mail</label><input class="bgwa-in" id="bgwa-email" type="email" autocomplete="email" placeholder="nome@empresa.com.br">' +
+    '<label class="bgwa-rot" for="bgwa-tel">WhatsApp com DDD</label><input class="bgwa-in" id="bgwa-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(47) 99999-9999">' +
+    '<input class="bgwa-isca" id="bgwa-site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" data-prox="contato">Continuar</button>' + voltar("servico") + "</div></section>" +
+    // passo 2
+    '<section class="bgwa-tela" data-t="empresa"><div class="bgwa-passo">Passo 2 de 3</div><h3>Qual é a sua empresa?</h3>' +
+    '<label class="bgwa-rot" for="bgwa-emp">Empresa</label><input class="bgwa-in" id="bgwa-emp" type="text" autocomplete="organization" placeholder="Razão social ou nome fantasia">' +
+    '<label class="bgwa-rot" for="bgwa-cnpj">CNPJ</label><input class="bgwa-in" id="bgwa-cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00">' +
+    '<label class="bgwa-rot" for="bgwa-uf">Estado</label><select class="bgwa-in" id="bgwa-uf">' + opcoesUf + "</select>" +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" data-prox="empresa">Continuar</button>' + voltar("contato") + "</div></section>" +
+    // passo 3: revenda
+    '<section class="bgwa-tela" data-t="revenda"><div class="bgwa-passo">Passo 3 de 3</div><h3>Qual linha interessa à sua loja?</h3>' +
+    '<div data-grupo="linha"><button class="bgwa-op" type="button" data-v="Linha Banho">Linha Banho</button><button class="bgwa-op" type="button" data-v="Linha Cama">Linha Cama</button><button class="bgwa-op" type="button" data-v="Banho e Cama">Banho e Cama</button></div>' +
+    '<div class="bgwa-acoes">' + voltar("empresa") + "</div></section>" +
+    // passo 3: hotelaria
+    '<section class="bgwa-tela" data-t="hotelaria"><div class="bgwa-passo">Passo 3 de 3</div><h3>Quantos quartos tem o estabelecimento?</h3>' +
+    "<p>Para hotelaria e saúde, trabalhamos a linha de banho, com a Coleção Hotel A.</p>" +
+    '<label class="bgwa-rot" for="bgwa-quartos">Quartos (UHs) ou leitos</label><input class="bgwa-in" id="bgwa-quartos" type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 40">' +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" data-prox="hotelaria">Continuar</button>' + voltar("empresa") + "</div></section>" +
+    // passo 3: brindes
+    '<section class="bgwa-tela" data-t="brindes"><div class="bgwa-passo">Passo 3 de 3</div><h3>Quantas peças você precisa?</h3>' +
+    "<p>Toalhas com a marca da sua empresa. Uma estimativa já ajuda.</p>" +
+    '<label class="bgwa-rot" for="bgwa-pecas">Quantidade aproximada de peças</label><input class="bgwa-in" id="bgwa-pecas" type="text" inputmode="numeric" maxlength="7" placeholder="Ex.: 300">' +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" data-prox="brindes">Continuar</button>' + voltar("empresa") + "</div></section>" +
+    // confirmação
+    '<section class="bgwa-tela" data-t="envio"><h3>Tudo certo</h3><p id="bgwa-resumo"></p>' +
+    '<label class="bgwa-aceite"><input type="checkbox" id="bgwa-aceite"><span>Quero receber contato da Atlântica sobre este pedido e concordo com a <a href="' + POLITICA + '" target="_blank" rel="noopener">política de privacidade</a>.</span></label>' +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn wa" type="button" id="bgwa-ir">' + svg + 'Abrir conversa no WhatsApp</button><button class="bgwa-voltar" type="button" id="bgwa-volta-det">Voltar</button></div></section>' +
+    '<section class="bgwa-tela" data-t="fim"><h3>Conversa aberta</h3><p>Seus dados chegaram ao time comercial da Atlântica. Se o WhatsApp não abriu, use o botão abaixo.</p>' +
+    '<div class="bgwa-acoes"><a class="bgwa-btn wa" id="bgwa-link" target="_blank" rel="noopener" href="#">' + svg + 'Abrir o WhatsApp</a></div></section>' +
+    // já é cliente
+    '<section class="bgwa-tela" data-t="cliente"><h3>Que bom falar com você!</h3><p>Para pedidos, boletos e ocorrências, fale com o atendimento da Atlântica pelo WhatsApp ou pelo e-mail do SAC.</p>' +
+    '<a class="bgwa-mail" href="mailto:sac@toalhasatlantica.com.br">sac@toalhasatlantica.com.br</a>' +
+    '<div class="bgwa-acoes"><a class="bgwa-btn wa" data-saida="cliente" target="_blank" rel="noopener" href="https://wa.me/' + WA_COMERCIAL + "?text=" + encodeURIComponent("Olá, estive no site. Já sou cliente Atlântica e preciso de ajuda.") + '">Abrir o WhatsApp</a>' + voltar("servico") + "</div></section>" +
+    // pessoa física
+    '<section class="bgwa-tela" data-t="pf"><h3>Compras para a sua casa</h3><p>Para consumidor final, as peças Atlântica são vendidas pelas lojas Sufalu. Fale com elas pelo WhatsApp.</p>' +
+    '<div class="bgwa-acoes"><a class="bgwa-btn wa" data-saida="pf" target="_blank" rel="noopener" href="https://wa.me/' + WA_SUFALU + "?text=" + encodeURIComponent("Olá! Vim pelo site da Atlântica e quero comprar para a minha casa.") + '">Falar com a Sufalu</a>' + voltar("servico") + "</div></section>" +
+    "</div></div>";
+
+  function $(id) { return document.getElementById(id); }
+  function tela(t) {
+    var ts = document.querySelectorAll("#bgwa .bgwa-tela");
+    for (var i = 0; i < ts.length; i++) ts[i].classList.toggle("ativa", ts[i].getAttribute("data-t") === t);
+    var ativa = document.querySelector("#bgwa .bgwa-tela.ativa");
+    var foco = ativa && ativa.querySelector("input:not(.bgwa-isca),select,button");
+    if (foco) { try { foco.focus({ preventScroll: true }); } catch (e) { foco.focus(); } }
+  }
+  function erro(t, msg) {
+    var el = document.querySelector('#bgwa .bgwa-tela[data-t="' + t + '"] .bgwa-erro');
+    if (el) el.textContent = msg || "";
+    return !msg;
+  }
+  function fechar() { $("bgwa").classList.remove("aberto"); $("bgwa-fab").setAttribute("aria-expanded", "false"); $("bgwa-fab").focus(); }
+  function evento(nome, extra) {
+    try { window.dataLayer = window.dataLayer || []; var o = { event: nome }; for (var k in extra) o[k] = extra[k]; window.dataLayer.push(o); } catch (e) {}
+    try { if (typeof window.gtag === "function") window.gtag("event", nome, extra || {}); } catch (e) {}
+  }
+  function cnpjOk(v) {
+    v = String(v).replace(/\D/g, "");
+    if (v.length !== 14 || /^(\d)\1{13}$/.test(v)) return false;
+    function dv(b) { var p = b.length - 7, s = 0; for (var i = b.length; i >= 1; i--) { s += +b.charAt(b.length - i) * p--; if (p < 2) p = 9; } var r = s % 11; return r < 2 ? 0 : 11 - r; }
+    return dv(v.substring(0, 12)) === +v.charAt(12) && dv(v.substring(0, 13)) === +v.charAt(13);
+  }
+  function utms() {
+    var o = {}, nomes = "utm_source utm_medium utm_campaign utm_content utm_term gclid fbclid".split(" "), q = location.search;
+    for (var i = 0; i < nomes.length; i++) { var m = q.match(new RegExp("[?&]" + nomes[i] + "=([^&]*)")); if (m) o[nomes[i]] = decodeURIComponent(m[1].replace(/\+/g, " ")); }
+    var ck = document.cookie.split(";");
+    for (var j = 0; j < ck.length; j++) { var p = ck[j].replace(/^\s+/, "").split("="); if (nomes.indexOf(p[0]) > -1 && !o[p[0]]) { try { o[p[0]] = decodeURIComponent(p.slice(1).join("=")); } catch (e) {} } }
+    return o;
+  }
+  function rdtrk() { var m = document.cookie.match(/(?:^|; )rdtrk=([^;]+)/); if (!m) return ""; try { return JSON.parse(decodeURIComponent(m[1])).id || ""; } catch (e) { return ""; } }
+  function limpa(v) { return String(v || "").replace(/^\s+|\s+$/g, ""); }
+
+  function interesse() {
+    if (c.caminho === "revenda") return c.linha === "Banho e Cama" ? "revender as linhas Banho e Cama" : "revender a " + c.linha;
+    if (c.caminho === "hotelaria") return "toalhas para hotelaria (" + c.quartos + " quartos)";
+    if (c.caminho === "brindes") return "brindes corporativos (cerca de " + c.pecas + " peças)";
+    return "";
+  }
+  function resumo() {
+    $("bgwa-resumo").textContent = c.empresa + " (" + c.uf + "): " + interesse() + ". Ao continuar, abrimos o WhatsApp com essa mensagem pronta para você enviar.";
+    tela("envio");
+  }
+  function proximo(t) {
+    if (t === "contato") {
+      c.nome = limpa($("bgwa-nome").value); c.email = $("bgwa-email").value.replace(/\s+/g, "").toLowerCase(); c.telefone = $("bgwa-tel").value.replace(/\D/g, "");
+      if (c.nome.length < 2) return erro(t, "Digite o seu nome.");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return erro(t, "Digite um e-mail válido.");
+      if (c.telefone.length < 10 || c.telefone.length > 13) return erro(t, "Digite o WhatsApp com DDD.");
+      erro(t, ""); tela("empresa");
+    } else if (t === "empresa") {
+      c.empresa = limpa($("bgwa-emp").value); c.cnpj = $("bgwa-cnpj").value.replace(/\D/g, ""); c.uf = $("bgwa-uf").value;
+      if (c.empresa.length < 2) return erro(t, "Digite o nome da empresa.");
+      if (!cnpjOk(c.cnpj)) return erro(t, "CNPJ inválido. Confira os números.");
+      if (!c.uf) return erro(t, "Selecione o estado.");
+      erro(t, ""); tela(c.caminho);
+    } else if (t === "hotelaria") {
+      c.quartos = $("bgwa-quartos").value.replace(/\D/g, "");
+      if (!(+c.quartos > 0)) return erro(t, "Informe a quantidade de quartos.");
+      erro(t, ""); resumo();
+    } else if (t === "brindes") {
+      c.pecas = $("bgwa-pecas").value.replace(/\D/g, "");
+      if (!(+c.pecas > 0)) return erro(t, "Informe uma quantidade aproximada.");
+      erro(t, ""); resumo();
+    }
+  }
+  function abrir() {
+    if (!$("bgwa-aceite").checked) return erro("envio", "Marque o aceite para continuar.");
+    erro("envio", "");
+    var link = "https://wa.me/" + WA_COMERCIAL + "?text=" + encodeURIComponent("Olá, estive no site e gostaria de mais informações sobre os produtos Atlântica. Sou " + c.nome + ", da " + c.empresa + " (" + c.uf + "), e tenho interesse em " + interesse() + ".");
+    $("bgwa-link").href = link;
+    if (!enviado) {
+      enviado = true;
+      var corpo = { caminho: c.caminho, nome: c.nome, email: c.email, telefone: c.telefone, empresa: c.empresa, cnpj: c.cnpj, uf: c.uf,
+        linha: c.linha || "", quartos: c.quartos || "", pecas: c.pecas || "", pagina: location.href, utm: utms(), rdtrk: rdtrk(),
+        teste: teste, site: $("bgwa-site").value };
+      try { fetch(ENDPOINT, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) }); } catch (e) {}
+      evento(teste ? "lead_whatsapp_teste" : "lead_whatsapp", { caminho: c.caminho });
+      if (!teste) { try { if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "whatsapp_" + c.caminho }); } catch (e) {} }
+    }
+    tela("fim");
+    if (!teste) { var w = null; try { w = window.open(link, "_blank"); } catch (e) {} if (!w) setTimeout(function () { location.href = link; }, 350); }
+  }
+
+  function montar() {
+    if ($("bgwa-fab")) return;
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    while (d.firstChild) document.body.appendChild(d.firstChild);
+    var caixa = $("bgwa");
+    // LP com barra fixa no celular: o botão fica acima dela
+    if (document.querySelector(".barra")) document.documentElement.classList.add("bgwa-acima");
+    $("bgwa-fab").addEventListener("click", function () {
+      if (caixa.classList.contains("aberto")) return fechar();
+      caixa.classList.add("aberto"); $("bgwa-fab").setAttribute("aria-expanded", "true");
+      tela(document.querySelector("#bgwa .bgwa-tela.ativa").getAttribute("data-t"));
+      evento("whatsapp_botao_aberto", {});
+    });
+    caixa.querySelector(".bgwa-fechar").addEventListener("click", fechar);
+    document.addEventListener("keydown", function (e) {
+      if (!caixa.classList.contains("aberto")) return;
+      if (e.key === "Escape") fechar();
+      if (e.key === "Enter" && e.target.tagName === "INPUT") {
+        var b = caixa.querySelector(".bgwa-tela.ativa [data-prox]");
+        if (b) { e.preventDefault(); b.click(); }
+      }
+    });
+    $("bgwa-cnpj").addEventListener("input", function () {
+      var v = this.value.replace(/\D/g, "").slice(0, 14);
+      this.value = v.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+    });
+    $("bgwa-tel").addEventListener("input", function () {
+      var v = this.value.replace(/\D/g, "").replace(/^0+/, "");
+      if (v.length > 11 && v.substring(0, 2) === "55") v = v.substring(2);
+      v = v.slice(0, 11);
+      this.value = v.length > 10 ? v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3") : v.replace(/^(\d{2})(\d{0,4})(\d{0,4}).*/, "($1) $2-$3").replace(/-$/, "");
+    });
+    $("bgwa-ir").addEventListener("click", abrir);
+    $("bgwa-volta-det").addEventListener("click", function () { tela(c.caminho); });
+    caixa.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button,a") : null;
+      if (!b || !caixa.contains(b)) return;
+      var caminho = b.getAttribute("data-c");
+      if (caminho) {
+        c = { caminho: caminho };
+        var marcadas = caixa.querySelectorAll(".bgwa-op.marcada");
+        for (var i = 0; i < marcadas.length; i++) marcadas[i].classList.remove("marcada");
+        tela(caminho === "cliente" || caminho === "pf" ? caminho : "contato");
+      } else if (b.getAttribute("data-prox")) proximo(b.getAttribute("data-prox"));
+      else if (b.getAttribute("data-volta")) tela(b.getAttribute("data-volta"));
+      else if (b.getAttribute("data-saida")) evento("whatsapp_" + b.getAttribute("data-saida"), {});
+      else if (b.getAttribute("data-v")) {
+        var irmas = b.parentNode.querySelectorAll(".bgwa-op");
+        for (var j = 0; j < irmas.length; j++) irmas[j].classList.remove("marcada");
+        b.classList.add("marcada");
+        c.linha = b.getAttribute("data-v");
+        setTimeout(resumo, 160);
+      }
+    });
+  }
+  if (document.body) montar(); else document.addEventListener("DOMContentLoaded", montar);
 })();
 </script>
