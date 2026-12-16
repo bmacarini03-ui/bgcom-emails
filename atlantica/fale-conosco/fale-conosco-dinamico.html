@@ -189,7 +189,7 @@ html.bgfc-carregando form.ajax-default{visibility:hidden}
     var b = $("enviar"), msg = limpa($("msg").value);
     b.disabled = true; b.textContent = "Enviando...";
     var corpo = { canal: "fale-conosco", caminho: c.caminho, nome: c.nome, email: c.email, telefone: c.telefone, empresa: c.empresa, cnpj: c.cnpj, uf: c.uf, cidade: c.cidade,
-      linha: c.linha || "", quartos: c.quartos || "", pecas: c.pecas || "", mensagem: msg, pagina: location.href, utm: utms(), rdtrk: rdtrk(), teste: teste, site: $("site").value };
+      linha: c.linha || "", quartos: c.quartos || "", pecas: c.pecas || "", mensagem: msg, pagina: location.href, utm: utms(), rdtrk: rdtrk(), visita: window.__bgVisita ? window.__bgVisita() : null, teste: teste, site: $("site").value };
     fetch(ENDPOINT, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
