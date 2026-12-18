@@ -1,0 +1,297 @@
+<!-- [bgcom] Simmons Curitiba Mercês: origem da visita, botão de WhatsApp qualificado e formulário de orçamento (18/12/2026). Desenvolvido por BGCOM.
+     Onde fica: snippet 739 do Elementor (Custom Code), local elementor_head, prioridade 1.
+     Página 666 (/solicitar-orcamento-colchao/): o bloco <div id="bgsm-form"></div> recebe o formulário montado por este script.
+     Para desfazer: devolver ao snippet 739 o código guardado em backup-snippet-739-2026-12-18.json (Drive, 06 - SITE).
+     Corpo enviado à função do Painel (botao-whatsapp-lead?cliente=simmons), JSON:
+       canal: "" (botão) ou "orcamento-site" (formulário da página 666)
+       caminho: "colchao" | tamanho, prazo, bairro, nome, telefone (DDD + número), email (opcional), mensagem (só no formulário)
+       aceite: true | lead_id (também vai no dataLayer) | pagina, utm{}, rdtrk, visita{p,u}, teste, site (campo isca, vazio)
+     dataLayer: whatsapp_botao_aberto, whatsapp_botao_etapa {etapa}, generate_lead {lead_canal, lead_id, lead_tamanho, lead_prazo, lead_bairro, user_data}.
+     Em modo teste (?bgcom_teste=1 na URL) o evento vira generate_lead_teste e a função não manda ao RD. -->
+<script>window.__smRD=1;</script>
+<script>
+(function () {
+  if (window.__bgVisita) return;
+  var NOME = "bg_visita", RAIZ = "simmonscuritibamerces.com.br";
+  var dominio = location.hostname.slice(-RAIZ.length) === RAIZ ? ";domain=." + RAIZ + ";secure" : "";
+  function ck(n) { var m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); if (!m) return ""; try { return decodeURIComponent(m[1]); } catch (e) { return ""; } }
+  function ler() { try { return JSON.parse(ck(NOME)) || {}; } catch (e) { return {}; } }
+  // CookieYes: com aceite de anúncios ou análise, guarda por 90 dias. Sem aceite, só durante a visita.
+  function aceitou() { var c = ck("cookieyes-consent"); return /advertisement:yes|analytics:yes/.test(c); }
+  function gravar(v) { document.cookie = NOME + "=" + encodeURIComponent(JSON.stringify(v)) + ";path=/;samesite=lax" + dominio + (aceitou() ? ";max-age=7776000" : ""); }
+  function par(n) { var m = location.search.match(new RegExp("[?&]" + n + "=([^&]*)")); if (!m) return ""; try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { return ""; } }
+  var t = {}, v = ler(), i, x;
+  var mapa = { s: "utm_source", m: "utm_medium", c: "utm_campaign", n: "utm_content", k: "utm_term" };
+  for (var k in mapa) { x = par(mapa[k]).slice(0, 120); if (x) t[k] = x; }
+  var cliques = ["gclid", "gbraid", "wbraid", "msclkid", "ttclid", "li_fat_id", "fbclid"];
+  for (i = 0; i < cliques.length; i++) { x = par(cliques[i]); if (x) { t.ci = cliques[i]; t.cv = x.slice(0, 400); break; } }
+  var ref = "";
+  try { ref = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ""; } catch (e) {}
+  if (ref && ref !== location.hostname && ref.slice(-RAIZ.length) !== RAIZ) t.r = ref;
+  var temOrigem = !!(t.s || t.ci || t.r);
+  if (temOrigem || !v.u) {
+    t.p = location.pathname.slice(0, 200); t.d = new Date().toISOString();
+    if (!v.p) v.p = t;
+    v.u = t;
+    gravar(v);
+  }
+  document.addEventListener("click", function () { setTimeout(function () { if (aceitou() && !v.g) { v.g = 1; gravar(v); } }, 800); });
+  window.__bgVisita = function () { return { p: v.p, u: v.u }; };
+})();
+</script>
+<style>
+/* KV Simmons: fundo #1d1d1b, campos #31322d, legendas #a8a8a2, dourado #C9A24B, botão #25D366 (verde do WhatsApp), Rossanova nos títulos, cantos 18 px */
+#bgsm-fab{position:fixed;right:20px;bottom:20px;z-index:2147483000;width:62px;height:62px;border-radius:50%;border:0;background:#25D366;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+#bgsm-fab:hover{transform:scale(1.05)}
+#bgsm-fab:focus-visible{outline:3px solid #C9A24B;outline-offset:4px}
+#bgsm-fab svg{width:32px;height:32px;fill:#fff}
+#bgsm{position:fixed;right:20px;bottom:94px;z-index:2147483001;width:380px;max-width:calc(100vw - 20px);max-height:calc(100vh - 118px);overflow:auto;display:none;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#bgsm.aberto{display:block;animation:bgsm-in .22s ease-out}
+@keyframes bgsm-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bgsm-ui{background:#1d1d1b;color:#fff;font-family:'Avenir Next','Avenir Next LT Pro',-apple-system,'Segoe UI',Arial,sans-serif;text-align:left}
+.bgsm-ui *{box-sizing:border-box}
+.bgsm-ui .bgsm-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 14px;border-bottom:1px solid #C9A24B}
+.bgsm-ui .bgsm-topo img{height:26px;width:auto;display:block}
+.bgsm-ui .bgsm-fechar{background:none;border:0;color:#a8a8a2;font-size:26px;line-height:1;cursor:pointer;padding:2px 6px}
+.bgsm-ui .bgsm-fechar:hover{color:#fff}
+.bgsm-ui .bgsm-corpo{padding:18px 18px 20px}
+.bgsm-ui .bgsm-tela{display:none}
+.bgsm-ui .bgsm-tela.ativa{display:block}
+.bgsm-ui .bgsm-passo{font-size:11px;font-weight:600;color:#C9A24B;margin:0 0 8px;letter-spacing:.16em;text-transform:uppercase}
+.bgsm-ui h3{font-family:'Rossanova',Georgia,serif;font-size:22px;font-weight:700;line-height:1.2;margin:0 0 8px;color:#fff;letter-spacing:0;text-transform:none}
+.bgsm-ui p{font-size:14px;line-height:1.5;color:#a8a8a2;margin:0 0 14px}
+.bgsm-ui .bgsm-op{display:block;width:100%;text-align:left;font-family:inherit;font-size:15px;font-weight:500;color:#fff;background:#31322d;border:1px solid #3f403a;border-radius:12px;padding:13px 14px;margin:0 0 8px;cursor:pointer;transition:border-color .15s,background .15s}
+.bgsm-ui .bgsm-op:hover,.bgsm-ui .bgsm-op:focus-visible{border-color:#C9A24B;outline:none}
+.bgsm-ui .bgsm-op.marcada{border-color:#C9A24B;background:#3a3b35}
+.bgsm-ui label.bgsm-rot{display:block;font-size:13px;color:#a8a8a2;margin:0 0 4px}
+.bgsm-ui .bgsm-in{width:100%;font-family:inherit;font-size:16px;font-weight:400;color:#fff;background:#31322d;border:1px solid #3f403a;border-radius:10px;padding:11px 12px;margin:0 0 12px;outline:none;height:auto;line-height:1.3}
+.bgsm-ui .bgsm-in::placeholder{color:#7d7d77}
+.bgsm-ui .bgsm-in:focus{border-color:#C9A24B;box-shadow:0 0 0 3px rgba(201,162,75,.18)}
+.bgsm-ui textarea.bgsm-in{min-height:88px;resize:vertical}
+.bgsm-ui .bgsm-erro{color:#f28b82;font-size:13px;min-height:16px;margin:-4px 0 8px}
+.bgsm-ui .bgsm-aceite{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#a8a8a2;line-height:1.45;margin:4px 0 14px;cursor:pointer}
+.bgsm-ui .bgsm-aceite input{margin-top:2px;width:16px;height:16px;flex:0 0 16px;accent-color:#C9A24B}
+.bgsm-ui .bgsm-aceite a{color:#C9A24B;text-decoration:underline}
+.bgsm-ui .bgsm-acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
+.bgsm-ui .bgsm-btn{font-family:inherit;font-size:15px;font-weight:700;color:#0B2A16;background:#25D366;border:0;border-radius:999px;padding:13px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;line-height:1.2}
+.bgsm-ui .bgsm-btn:hover{background:#1fbf5b;color:#0B2A16}
+.bgsm-ui .bgsm-btn:focus-visible{outline:3px solid #C9A24B;outline-offset:3px}
+.bgsm-ui .bgsm-btn svg{width:18px;height:18px;fill:currentColor}
+.bgsm-ui .bgsm-btn:disabled{opacity:.6;cursor:default}
+.bgsm-ui .bgsm-voltar{background:none;border:0;color:#a8a8a2;font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+.bgsm-ui .bgsm-resumo{background:#31322d;border-left:3px solid #C9A24B;border-radius:10px;padding:10px 12px;font-size:14px;color:#fff;margin:0 0 14px}
+.bgsm-ui .bgsm-isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bgsm-ui .bgsm-horario{font-size:12px;color:#7d7d77;margin:14px 0 0}
+#bgsm-form.bgsm-ui{border-radius:18px;padding:28px 28px 30px;margin:40px 0 8px;border:1px solid #31322d}
+#bgsm-form.bgsm-ui .bgsm-corpo{padding:0}
+#bgsm-form.bgsm-ui h3{font-size:26px}
+#bgsm-form.bgsm-ui .bgsm-topo{padding:0 0 14px;margin:0 0 18px}
+/* o botão flutuante do pop-up do RD sai de cena; o código de monitoramento do RD continua no site */
+.bricks--floating--button,.rdstation-popup-position-bottom_right.floating-button,.rdstation-popup-js-floating-button{display:none!important}
+@media (max-width:767px){#bgsm-fab{right:14px;bottom:14px;width:56px;height:56px}#bgsm{right:10px;left:10px;bottom:82px;width:auto;max-height:calc(100vh - 100px)}#bgsm-form.bgsm-ui{padding:22px 18px 24px}#bgsm-form.bgsm-ui h3{font-size:22px}}
+@media (prefers-reduced-motion:reduce){#bgsm-fab,#bgsm.aberto{transition:none;animation:none}}
+</style>
+<script>
+(function () {
+  if (window.__bgsm) return;
+  window.__bgsm = 1;
+
+  var ENDPOINT = "https://rqhxjargztjjhdqcvdyn.supabase.co/functions/v1/botao-whatsapp-lead?cliente=simmons";
+  var WA = "5541984045668"; // celular da loja (Rafaelle), o mesmo do pop-up do RD e das CTAs do site
+  var LOGO = "/wp-content/uploads/2024/01/simmons-branco.svg";
+  var POLITICA = ""; // página de política de privacidade: o site ainda não tem; quando existir, colocar a URL aqui
+  var teste = /[?&]bgcom_teste=1/.test(location.search);
+  var TAMANHOS = ["Solteiro", "Casal", "Queen", "King", "Ainda não sei"];
+  var PRAZOS = ["Nos próximos dias", "Em até 30 dias", "Em 1 a 3 meses", "Ainda estou pesquisando"];
+  var BAIRROS = ["Mercês", "Batel", "Bigorrilho", "Champagnat", "Cabral", "Juvevê", "Alto da Glória", "Ahú", "São Lourenço", "Bom Retiro", "Centro Cívico", "Santa Felicidade", "Água Verde", "Jardim Social", "Hugo Lange", "Centro", "Seminário", "Campina do Siqueira", "Vista Alegre", "Pilarzinho"];
+  var HORARIO = "Seg. a sex. 9h às 19h · Sáb. 10h às 17h";
+
+  var svg = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
+
+  function limpa(v) { return String(v || "").replace(/^\s+|\s+$/g, ""); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function opcoes(lista, grupo) { return '<div data-grupo="' + grupo + '">' + lista.map(function (o) { return '<button class="bgsm-op" type="button" data-v="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") + "</div>"; }
+  function voltar(para) { return '<button class="bgsm-voltar" type="button" data-volta="' + para + '">Voltar</button>'; }
+  function evento(nome, extra) { try { window.dataLayer = window.dataLayer || []; var o = { event: nome }; for (var k in extra) o[k] = extra[k]; window.dataLayer.push(o); } catch (e) {} }
+  function novoId() { return "SM-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+  function utms() {
+    var o = {}, nomes = "utm_source utm_medium utm_campaign utm_content utm_term gclid fbclid".split(" "), i, m;
+    for (i = 0; i < nomes.length; i++) { m = location.search.match(new RegExp("[?&]" + nomes[i] + "=([^&]*)")); if (m) { try { o[nomes[i]] = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {} } }
+    return o;
+  }
+  function rdtrk() { var m = document.cookie.match(/(?:^|; )rdtrk=([^;]+)/); if (!m) return ""; try { return JSON.parse(decodeURIComponent(m[1])).id || ""; } catch (e) { return ""; } }
+  function mascaraTel(el) {
+    el.addEventListener("input", function () {
+      var v = this.value.replace(/\D/g, "").replace(/^0+/, "");
+      if (v.length > 11 && v.substring(0, 2) === "55") v = v.substring(2);
+      v = v.slice(0, 11);
+      this.value = v.length > 10 ? v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3") : v.replace(/^(\d{2})(\d{0,4})(\d{0,4}).*/, "($1) $2-$3").replace(/-$/, "");
+    });
+  }
+  function telLimpo(v) { v = String(v || "").replace(/\D/g, "").replace(/^0+/, ""); if (v.length > 11 && v.substring(0, 2) === "55") v = v.substring(2); return v; }
+  function tamanhoFrase(t) { return { "Solteiro": "de solteiro", "Casal": "de casal", "Queen": "queen size", "King": "king size" }[t] || "e ainda não defini o tamanho"; }
+  function prazoFrase(p) { return p === "Ainda estou pesquisando" ? "ainda estou pesquisando" : "pretendo comprar " + p.charAt(0).toLowerCase() + p.slice(1); }
+  function userData(c) {
+    var partes = c.nome.split(/\s+/), u = { phone_number: "+55" + c.telefone, address: { first_name: partes[0], last_name: partes.slice(1).join(" "), country: "BR" } };
+    if (c.email) u.email_address = c.email;
+    return u;
+  }
+
+  // Um fluxo só, usado pelo botão flutuante (modal) e pelo formulário da página de orçamento (inline).
+  function Fluxo(raiz, modo) {
+    var self = this, c = {}, enviado = false, inline = modo === "site";
+    var pref = inline ? "bgsmf-" : "bgsmb-";
+    function id(s) { return pref + s; }
+    function $(s) { return document.getElementById(id(s)); }
+
+    var html =
+      '<div class="bgsm-topo"><img src="' + LOGO + '" alt="Simmons Curitiba Mercês" width="150" height="26">' + (inline ? "" : '<button class="bgsm-fechar" type="button" aria-label="Fechar">&times;</button>') + "</div>" +
+      '<div class="bgsm-corpo">' +
+      '<section class="bgsm-tela ativa" data-t="tamanho"><div class="bgsm-passo">Pergunta 1 de 3</div><h3 id="' + id("t1") + '">Qual tamanho de colchão você procura?</h3>' +
+      "<p>" + (inline ? "Três perguntas rápidas e o consultor já chega com as linhas certas para você." : "Responda 3 perguntas rápidas e siga para a conversa com um consultor da loja.") + "</p>" +
+      opcoes(TAMANHOS, "tamanho") + "</section>" +
+      '<section class="bgsm-tela" data-t="prazo"><div class="bgsm-passo">Pergunta 2 de 3</div><h3>Para quando é a compra?</h3>' +
+      opcoes(PRAZOS, "prazo") + '<div class="bgsm-acoes">' + voltar("tamanho") + "</div></section>" +
+      '<section class="bgsm-tela" data-t="bairro"><div class="bgsm-passo">Pergunta 3 de 3</div><h3>Em que bairro você mora?</h3>' +
+      "<p>Ajuda o consultor a orientar a entrega e a visita à loja.</p>" +
+      '<label class="bgsm-rot" for="' + id("bairro") + '">Bairro</label><input class="bgsm-in" id="' + id("bairro") + '" type="text" autocomplete="address-level3" maxlength="60" list="' + id("bairros") + '" placeholder="Ex.: Mercês">' +
+      '<datalist id="' + id("bairros") + '">' + BAIRROS.map(function (b) { return '<option value="' + esc(b) + '">'; }).join("") + "</datalist>" +
+      '<div class="bgsm-erro"></div><div class="bgsm-acoes"><button class="bgsm-btn" type="button" data-prox="bairro">Continuar</button>' + voltar("prazo") + "</div></section>" +
+      '<section class="bgsm-tela" data-t="contato"><div class="bgsm-passo">Quase lá</div><h3>' + (inline ? "Para onde enviamos o orçamento?" : "Como o consultor te chama?") + "</h3>" +
+      '<p class="bgsm-resumo" id="' + id("resumo") + '"></p>' +
+      '<label class="bgsm-rot" for="' + id("nome") + '">Nome</label><input class="bgsm-in" id="' + id("nome") + '" type="text" autocomplete="name" maxlength="80" placeholder="Nome e sobrenome">' +
+      '<label class="bgsm-rot" for="' + id("tel") + '">Celular com DDD (WhatsApp)</label><input class="bgsm-in" id="' + id("tel") + '" type="tel" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999">' +
+      '<label class="bgsm-rot" for="' + id("email") + '">E-mail (opcional)</label><input class="bgsm-in" id="' + id("email") + '" type="email" autocomplete="email" maxlength="120" placeholder="nome@email.com">' +
+      (inline ? '<label class="bgsm-rot" for="' + id("msg") + '">Mensagem (opcional)</label><textarea class="bgsm-in" id="' + id("msg") + '" maxlength="1000" placeholder="Linha de interesse, medidas, dúvidas"></text' + 'area>' : "") +
+      '<input class="bgsm-isca" id="' + id("site") + '" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<label class="bgsm-aceite"><input type="checkbox" id="' + id("aceite") + '"><span>Autorizo a Simmons Curitiba Mercês a usar estes dados para me atender sobre este orçamento' + (POLITICA ? ', conforme a <a href="' + POLITICA + '" target="_blank" rel="noopener">política de privacidade</a>' : "") + ".</span></label>" +
+      '<div class="bgsm-erro"></div><div class="bgsm-acoes"><button class="bgsm-btn" type="button" id="' + id("ir") + '">' + (inline ? "Enviar pedido de orçamento" : svg + "Abrir conversa no WhatsApp") + "</button>" + voltar("bairro") + "</div>" +
+      '<p class="bgsm-horario">' + HORARIO + "</p></section>" +
+      '<section class="bgsm-tela" data-t="fim"><h3>' + (inline ? "Pedido recebido" : "Abrindo o WhatsApp...") + "</h3>" +
+      "<p>" + (inline ? "Seus dados chegaram à loja. Um consultor responde no seu WhatsApp em horário comercial. Se preferir, adiante a conversa agora." : "Seus dados chegaram à loja. Se o WhatsApp não abrir sozinho, toque no botão abaixo.") + "</p>" +
+      '<div class="bgsm-acoes"><a class="bgsm-btn" id="' + id("link") + '" href="#" rel="noopener"' + (inline ? ' target="_blank"' : "") + ">" + svg + (inline ? "Adiantar pelo WhatsApp" : "Abrir o WhatsApp") + "</a></div></section>" +
+      "</div>";
+
+    raiz.innerHTML = html;
+
+    function tela(t) {
+      var ts = raiz.querySelectorAll(".bgsm-tela"), ativa = null;
+      for (var i = 0; i < ts.length; i++) { var sim = ts[i].getAttribute("data-t") === t; ts[i].classList.toggle("ativa", sim); if (sim) ativa = ts[i]; }
+      var foco = ativa && ativa.querySelector("input:not(.bgsm-isca):not([type=checkbox]),button.bgsm-op");
+      if (foco) { try { foco.focus({ preventScroll: !inline }); } catch (e) { foco.focus(); } }
+      if (inline) { var r = raiz.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * 0.6) window.scrollTo({ top: r.top + window.pageYOffset - 100, behavior: "smooth" }); }
+      evento("whatsapp_botao_etapa", { etapa: t, lead_canal: inline ? "site" : "whatsapp" });
+    }
+    function erro(t, msg) { var el = raiz.querySelector('.bgsm-tela[data-t="' + t + '"] .bgsm-erro'); if (el) el.textContent = msg || ""; return false; }
+    function mensagem() {
+      return (inline ? "Olá, acabei de enviar meu pedido de orçamento pelo site." : "Olá, estou no site e gostaria de iniciar um orçamento para colchão Simmons.") +
+        " Meu nome é " + c.nome + ", procuro um colchão " + tamanhoFrase(c.tamanho) + ", " + prazoFrase(c.prazo) + " e moro no bairro " + c.bairro + ".";
+    }
+    function resumo() { $("resumo").textContent = "Colchão " + c.tamanho.toLowerCase() + " · " + c.prazo.toLowerCase() + " · " + c.bairro; }
+    function enviar() {
+      if (enviado) return;
+      c.nome = limpa($("nome").value); c.telefone = telLimpo($("tel").value); c.email = limpa($("email").value).toLowerCase(); c.mensagem = inline ? limpa($("msg").value) : "";
+      if (c.nome.length < 2) return erro("contato", "Digite o seu nome.");
+      if (c.telefone.length < 10 || c.telefone.length > 11) return erro("contato", "Digite o celular com DDD.");
+      if (c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return erro("contato", "Confira o e-mail ou deixe em branco.");
+      if (!$("aceite").checked) return erro("contato", "Marque a autorização para continuar.");
+      erro("contato", "");
+      enviado = true;
+      var btn = $("ir"); btn.disabled = true;
+      var leadId = novoId();
+      var link = "https://wa.me/" + WA + "?text=" + encodeURIComponent(mensagem());
+      $("link").href = link;
+      var corpo = { canal: inline ? "orcamento-site" : "", caminho: "colchao", tamanho: c.tamanho, prazo: c.prazo, bairro: c.bairro, nome: c.nome, telefone: c.telefone, email: c.email,
+        mensagem: c.mensagem, aceite: true, lead_id: leadId, pagina: location.href, utm: utms(), rdtrk: rdtrk(), visita: window.__bgVisita ? window.__bgVisita() : null, teste: teste, site: $("site").value };
+      var dados = { lead_canal: inline ? "site" : "whatsapp", lead_id: leadId, lead_tamanho: c.tamanho, lead_prazo: c.prazo, lead_bairro: c.bairro, user_data: userData(c) };
+      var p;
+      try { p = fetch(ENDPOINT, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) }); } catch (e) { p = Promise.reject(e); }
+      if (inline) {
+        // Formulário: só confirma depois que a loja recebeu.
+        btn.textContent = "Enviando...";
+        p.then(function (r) { return r.json(); }).then(function (r) {
+          if (!r || !r.ok) throw new Error("recusado");
+          evento(teste ? "generate_lead_teste" : "generate_lead", dados);
+          tela("fim");
+        }).catch(function () {
+          enviado = false; btn.disabled = false; btn.textContent = "Enviar pedido de orçamento";
+          erro("contato", "Não foi possível enviar agora. Tente de novo ou chame no WhatsApp (41) 98404-5668.");
+        });
+      } else {
+        // Botão: o envio segue em segundo plano (keepalive) e o WhatsApp abre na hora.
+        evento(teste ? "generate_lead_teste" : "generate_lead", dados);
+        tela("fim");
+        if (!teste) setTimeout(function () { location.href = link; }, 400);
+      }
+    }
+
+    mascaraTel($("tel"));
+    $("ir").addEventListener("click", enviar);
+    raiz.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "checkbox") return;
+      var b = raiz.querySelector(".bgsm-tela.ativa [data-prox]") || raiz.querySelector(".bgsm-tela.ativa #" + id("ir"));
+      if (b) { e.preventDefault(); b.click(); }
+    });
+    raiz.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b || !raiz.contains(b)) return;
+      var v = b.getAttribute("data-v"), grupo = b.parentNode.getAttribute("data-grupo");
+      if (v && grupo) {
+        var irmas = b.parentNode.querySelectorAll(".bgsm-op");
+        for (var i = 0; i < irmas.length; i++) irmas[i].classList.toggle("marcada", irmas[i] === b);
+        c[grupo] = v;
+        setTimeout(function () { tela(grupo === "tamanho" ? "prazo" : "bairro"); }, 140);
+      } else if (b.getAttribute("data-prox") === "bairro") {
+        c.bairro = limpa($("bairro").value);
+        if (c.bairro.length < 2) return erro("bairro", "Digite o bairro.");
+        erro("bairro", ""); resumo(); tela("contato");
+      } else if (b.getAttribute("data-volta")) tela(b.getAttribute("data-volta"));
+    });
+    self.abrirTela = tela;
+    self.fechar = raiz.querySelector(".bgsm-fechar");
+  }
+
+  var modal = null, fluxoModal = null;
+  function abrirModal() {
+    if (!modal) {
+      var fab = document.getElementById("bgsm-fab");
+      modal = document.createElement("div"); modal.id = "bgsm"; modal.className = "bgsm-ui"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-labelledby", "bgsmb-t1");
+      document.body.appendChild(modal);
+      fluxoModal = new Fluxo(modal, "whatsapp");
+      fluxoModal.fechar.addEventListener("click", fecharModal);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal.classList.contains("aberto")) fecharModal(); });
+    }
+    modal.classList.add("aberto");
+    document.getElementById("bgsm-fab").setAttribute("aria-expanded", "true");
+    var ativa = modal.querySelector(".bgsm-tela.ativa");
+    var foco = ativa && ativa.querySelector("input:not(.bgsm-isca),button.bgsm-op");
+    if (foco) { try { foco.focus({ preventScroll: true }); } catch (e) {} }
+    evento("whatsapp_botao_aberto", {});
+  }
+  function fecharModal() { modal.classList.remove("aberto"); var f = document.getElementById("bgsm-fab"); f.setAttribute("aria-expanded", "false"); f.focus(); }
+
+  function montar() {
+    if (document.getElementById("bgsm-fab")) return;
+    var fab = document.createElement("button");
+    fab.id = "bgsm-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Falar com a Simmons Curitiba Mercês pelo WhatsApp"); fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", "bgsm");
+    fab.innerHTML = svg;
+    document.body.appendChild(fab);
+    fab.addEventListener("click", function () { if (modal && modal.classList.contains("aberto")) fecharModal(); else abrirModal(); });
+    // Formulário da página de orçamento (página 666): monta dentro do bloco #bgsm-form.
+    var alvo = document.getElementById("bgsm-form");
+    if (alvo && !alvo.firstChild) { alvo.className = "bgsm-ui"; new Fluxo(alvo, "site"); }
+  }
+  // Links de WhatsApp do site (wa.me e .js-wa-qualifica) abrem o qualificador; links para a página de orçamento seguem para a página.
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a,button") : null;
+    if (!a) return;
+    if (a.closest("#bgsm") || a.closest("#bgsm-form")) return;
+    var hr = a.getAttribute("href") || "", cl = String(a.className || "");
+    if (!(/wa\.me|api\.whatsapp\.com/.test(hr) || cl.indexOf("js-wa-qualifica") > -1)) return;
+    if (!document.getElementById("bgsm-fab")) return;
+    e.preventDefault(); e.stopPropagation();
+    abrirModal();
+  }, true);
+  if (document.body) montar(); else document.addEventListener("DOMContentLoaded", montar);
+})();
+</script>
