@@ -86,6 +86,18 @@
 #bgsm-form.bgsm-ui .bgsm-corpo{padding:0}
 #bgsm-form.bgsm-ui h3{font-size:26px}
 #bgsm-form.bgsm-ui .bgsm-topo{padding:0 0 14px;margin:0 0 18px}
+/* página de orçamento: o CSS do tema para páginas internas (body:not(.elementor-page) .site-main .page-content) tem mais peso que .bgsm-ui; o ID devolve a prioridade */
+#bgsm-form.bgsm-ui h3{color:#fff;margin:0 0 8px;padding:0;line-height:1.2;font-weight:700;text-transform:none;letter-spacing:0}
+#bgsm-form.bgsm-ui h3::after,#bgsm-form.bgsm-ui h3::before{display:none;content:none}
+#bgsm-form.bgsm-ui p{color:#a8a8a2;font-size:14px;line-height:1.5;margin:0 0 14px;max-width:none}
+#bgsm-form.bgsm-ui p.bgsm-resumo{color:#fff}
+#bgsm-form.bgsm-ui p.bgsm-horario{color:#7d7d77;font-size:12px;margin:14px 0 0}
+#bgsm-form.bgsm-ui label.bgsm-rot{color:#a8a8a2;font-size:13px;margin:0 0 4px}
+#bgsm-form.bgsm-ui .bgsm-aceite{color:#a8a8a2;font-size:13px}
+#bgsm-form.bgsm-ui .bgsm-aceite a{color:#C9A24B}
+#bgsm-form.bgsm-ui .bgsm-erro{color:#f28b82;font-size:13px}
+#bgsm-form.bgsm-ui .bgsm-btn{color:#0B2A16;text-decoration:none;box-shadow:none}
+#bgsm-form.bgsm-ui .bgsm-in{color:#fff;background:#31322d}
 /* o botão flutuante do pop-up do RD sai de cena; o código de monitoramento do RD continua no site */
 .bricks--floating--button,.rdstation-popup-position-bottom_right.floating-button,.rdstation-popup-js-floating-button{display:none!important}
 @media (max-width:767px){#bgsm-fab{right:14px;bottom:14px;width:56px;height:56px}#bgsm{right:10px;left:10px;bottom:82px;width:auto;max-height:calc(100vh - 100px)}#bgsm-form.bgsm-ui{padding:22px 18px 24px}#bgsm-form.bgsm-ui h3{font-size:22px}}
@@ -283,7 +295,7 @@
   }
   // Links de WhatsApp do site (wa.me e .js-wa-qualifica) abrem o qualificador; links para a página de orçamento seguem para a página.
   document.addEventListener("click", function (e) {
-    var a = e.target && e.target.closest ? e.target.closest("a,button") : null;
+    var a = e.target && e.target.closest ? e.target.closest("a,button,.js-wa-qualifica") : null;
     if (!a) return;
     if (a.closest("#bgsm") || a.closest("#bgsm-form")) return;
     var hr = a.getAttribute("href") || "", cl = String(a.className || "");
