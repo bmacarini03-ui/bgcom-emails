@@ -101,8 +101,8 @@
   var LOGO = "/wp-content/uploads/2024/01/simmons-branco.svg";
   var POLITICA = ""; // página de política de privacidade: o site ainda não tem; quando existir, colocar a URL aqui
   var teste = /[?&]bgcom_teste=1/.test(location.search);
-  var TAMANHOS = ["Solteiro", "Casal", "Queen", "King", "Ainda não sei"];
-  var PRAZOS = ["Nos próximos dias", "Em até 30 dias", "Em 1 a 3 meses", "Ainda estou pesquisando"];
+  var TAMANHOS = ["Solteiro", "Casal 1,38x1,88", "Queen 1,58x1,98", "King 1,93x2,03", "Ainda não sei"]; // chaves iguais às da função do Painel (b2c.tamanhos)
+  var PRAZOS = ["Esta semana", "Em até 30 dias", "Em até 3 meses"]; // chaves iguais às da função do Painel (b2c.prazos)
   var BAIRROS = ["Mercês", "Batel", "Bigorrilho", "Champagnat", "Cabral", "Juvevê", "Alto da Glória", "Ahú", "São Lourenço", "Bom Retiro", "Centro Cívico", "Santa Felicidade", "Água Verde", "Jardim Social", "Hugo Lange", "Centro", "Seminário", "Campina do Siqueira", "Vista Alegre", "Pilarzinho"];
   var HORARIO = "Seg. a sex. 9h às 19h · Sáb. 10h às 17h";
 
@@ -129,8 +129,8 @@
     });
   }
   function telLimpo(v) { v = String(v || "").replace(/\D/g, "").replace(/^0+/, ""); if (v.length > 11 && v.substring(0, 2) === "55") v = v.substring(2); return v; }
-  function tamanhoFrase(t) { return { "Solteiro": "de solteiro", "Casal": "de casal", "Queen": "queen size", "King": "king size" }[t] || "e ainda não defini o tamanho"; }
-  function prazoFrase(p) { return p === "Ainda estou pesquisando" ? "ainda estou pesquisando" : "pretendo comprar " + p.charAt(0).toLowerCase() + p.slice(1); }
+  function tamanhoFrase(t) { return { "Solteiro": "de solteiro", "Casal 1,38x1,88": "de casal (1,38x1,88)", "Queen 1,58x1,98": "queen size (1,58x1,98)", "King 1,93x2,03": "king size (1,93x2,03)" }[t] || "e ainda não defini o tamanho"; }
+  function prazoFrase(p) { return "pretendo comprar " + p.charAt(0).toLowerCase() + p.slice(1); }
   function userData(c) {
     var partes = c.nome.split(/\s+/), u = { phone_number: "+55" + c.telefone, address: { first_name: partes[0], last_name: partes.slice(1).join(" "), country: "BR" } };
     if (c.email) u.email_address = c.email;
@@ -187,7 +187,7 @@
       return (inline ? "Olá, acabei de enviar meu pedido de orçamento pelo site." : "Olá, estou no site e gostaria de iniciar um orçamento para colchão Simmons.") +
         " Meu nome é " + c.nome + ", procuro um colchão " + tamanhoFrase(c.tamanho) + ", " + prazoFrase(c.prazo) + " e moro no bairro " + c.bairro + ".";
     }
-    function resumo() { $("resumo").textContent = "Colchão " + c.tamanho.toLowerCase() + " · " + c.prazo.toLowerCase() + " · " + c.bairro; }
+    function resumo() { $("resumo").textContent = "Colchão " + c.tamanho.split(" ")[0].toLowerCase() + " · " + c.prazo.toLowerCase() + " · " + c.bairro; }
     function enviar() {
       if (enviado) return;
       c.nome = limpa($("nome").value); c.telefone = telLimpo($("tel").value); c.email = limpa($("email").value).toLowerCase(); c.mensagem = inline ? limpa($("msg").value) : "";
