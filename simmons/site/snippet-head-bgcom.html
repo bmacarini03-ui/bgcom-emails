@@ -164,7 +164,7 @@
       '<label class="bgsm-rot" for="' + id("email") + '">E-mail (opcional)</label><input class="bgsm-in" id="' + id("email") + '" type="email" autocomplete="email" maxlength="120" placeholder="nome@email.com">' +
       (inline ? '<label class="bgsm-rot" for="' + id("msg") + '">Mensagem (opcional)</label><textarea class="bgsm-in" id="' + id("msg") + '" maxlength="1000" placeholder="Linha de interesse, medidas, dúvidas"></text' + 'area>' : "") +
       '<input class="bgsm-isca" id="' + id("site") + '" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<label class="bgsm-aceite"><input type="checkbox" id="' + id("aceite") + '"><span>Autorizo a Simmons Curitiba Mercês a usar estes dados para me atender sobre este orçamento' + (POLITICA ? ', conforme a <a href="' + POLITICA + '" target="_blank" rel="noopener">política de privacidade</a>' : "") + ".</span></label>" +
+      '<label class="bgsm-aceite"><input type="checkbox" id="' + id("aceite") + '"><span>Autorizo a Simmons Curitiba Mercês a usar estes dados para me atender sobre este orçamento e a me enviar comunicações da loja, que posso interromper quando quiser.' + (POLITICA ? ' Saiba mais na <a href="' + POLITICA + '" target="_blank" rel="noopener">política de privacidade</a>.' : "") + "</span></label>" +
       '<div class="bgsm-erro"></div><div class="bgsm-acoes"><button class="bgsm-btn" type="button" id="' + id("ir") + '">' + (inline ? "Enviar pedido de orçamento" : svg + "Abrir conversa no WhatsApp") + "</button>" + voltar("bairro") + "</div>" +
       '<p class="bgsm-horario">' + HORARIO + "</p></section>" +
       '<section class="bgsm-tela" data-t="fim"><h3>' + (inline ? "Pedido recebido" : "Abrindo o WhatsApp...") + "</h3>" +
