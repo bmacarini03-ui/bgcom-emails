@@ -1,0 +1,248 @@
+<!-- [bgcom] Origem da visita - Bonardi (23/12/2026). Guarda de onde a pessoa veio (UTM, clique de anúncio ou site de referência) para o lead chegar ao CRM com a origem real. Cookie só da visita (o site não tem aviso de cookies). Desenvolvido por BGCOM. -->
+<script>
+(function () {
+  if (window.__bgVisita) return;
+  var NOME = "bg_visita", RAIZ = "bonardi.com.br";
+  var dominio = location.hostname.slice(-RAIZ.length) === RAIZ ? ";domain=." + RAIZ + ";secure" : "";
+  function ck(n) { var m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); if (!m) return ""; try { return decodeURIComponent(m[1]); } catch (e) { return ""; } }
+  function ler() { try { return JSON.parse(ck(NOME)) || {}; } catch (e) { return {}; } }
+  function gravar(v) { document.cookie = NOME + "=" + encodeURIComponent(JSON.stringify(v)) + ";path=/;samesite=lax" + dominio; }
+  function par(n) { var m = location.search.match(new RegExp("[?&]" + n + "=([^&]*)")); if (!m) return ""; try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { return ""; } }
+  var t = {}, v = ler(), i, x;
+  var mapa = { s: "utm_source", m: "utm_medium", c: "utm_campaign", n: "utm_content", k: "utm_term" };
+  for (var k in mapa) { x = par(mapa[k]).slice(0, 120); if (x) t[k] = x; }
+  var cliques = ["gclid", "gbraid", "wbraid", "msclkid", "ttclid", "li_fat_id", "fbclid"];
+  for (i = 0; i < cliques.length; i++) { x = par(cliques[i]); if (x) { t.ci = cliques[i]; t.cv = x.slice(0, 400); break; } }
+  var ref = "";
+  try { ref = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ""; } catch (e) {}
+  if (ref && ref !== location.hostname && ref.slice(-RAIZ.length) !== RAIZ) t.r = ref;
+  if (t.s || t.ci || t.r || !v.u) {
+    t.p = location.pathname.slice(0, 200); t.d = new Date().toISOString();
+    if (!v.p) v.p = t;
+    v.u = t;
+    gravar(v);
+  }
+  window.__bgVisita = function () { return { p: v.p, u: v.u }; };
+})();
+</script>
+<!-- [bgcom] Botão de WhatsApp qualificado - Bonardi (23/12/2026). Substitui o pop-up de WhatsApp do RD; os botões e ícones de WhatsApp das páginas também abrem este. Desenvolvido por BGCOM. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* KV Bonardi: preto e branco, Montserrat */
+#bgwa-fab{position:fixed;right:22px;bottom:22px;z-index:2147483000;width:60px;height:60px;padding:0;margin:0;box-sizing:border-box;min-width:0;border-radius:50%;border:2px solid #fff;background:#000;box-shadow:0 10px 26px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+#bgwa-fab:hover{transform:scale(1.06)}
+#bgwa-fab:focus-visible{outline:3px solid #313131;outline-offset:4px}
+#bgwa-fab svg{width:30px;height:30px;min-width:30px;flex:0 0 30px;fill:#fff}
+#bgwa{position:fixed;right:22px;bottom:94px;z-index:2147483001;width:380px;max-width:calc(100vw - 24px);max-height:calc(100vh - 120px);overflow:auto;background:#fff;color:#313131;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.30);font-family:Montserrat,Arial,sans-serif;display:none}
+#bgwa.aberto{display:block;animation:bgwa-in .2s ease-out}
+@keyframes bgwa-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#bgwa *{box-sizing:border-box}
+#bgwa .bgwa-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#000}
+#bgwa .bgwa-topo img{height:26px;width:auto;display:block}
+#bgwa .bgwa-fechar{background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+#bgwa .bgwa-corpo{padding:18px 18px 20px}
+#bgwa .bgwa-tela{display:none}
+#bgwa .bgwa-tela.ativa{display:block}
+#bgwa h3{font-family:Montserrat,Arial,sans-serif;font-size:19px;font-weight:700;line-height:1.25;margin:0 0 8px;color:#000;text-transform:none;letter-spacing:0}
+#bgwa p{font-size:14px;line-height:1.5;color:#313131;margin:0 0 14px}
+#bgwa .bgwa-passo{font-size:11px;font-weight:600;color:#6b6b6b;margin-bottom:8px;letter-spacing:.14em;text-transform:uppercase}
+#bgwa .bgwa-op{display:block;width:100%;text-align:left;font-family:inherit;font-size:14px;font-weight:500;color:#000;background:#fbfbfb;border:1px solid #e2e2e2;border-radius:10px;padding:11px 13px;margin:0 0 7px;cursor:pointer;transition:border-color .15s,background .15s}
+#bgwa .bgwa-op:hover,#bgwa .bgwa-op:focus-visible{border-color:#000;outline:none}
+#bgwa .bgwa-op.sec{background:transparent;border:0;border-bottom:1px solid #e2e2e2;border-radius:0;color:#313131;font-size:13px;padding:10px 2px;margin:0}
+#bgwa .bgwa-op.sec:hover{color:#000;border-bottom-color:#000}
+#bgwa .bgwa-op.marcada{border-color:#000;background:#efefef}
+#bgwa .bgwa-outros{margin-top:12px}
+#bgwa label.bgwa-rot{display:block;font-size:13px;color:#313131;margin:0 0 4px}
+#bgwa .bgwa-in{width:100%;font-family:inherit;font-size:16px;color:#000;background:#fff;border:1px solid #aeaeae;border-radius:8px;padding:10px 12px;margin:0 0 12px;outline:none;height:auto}
+#bgwa .bgwa-in:focus{border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+#bgwa .bgwa-erro{color:#940000;font-size:13px;min-height:16px;margin:-4px 0 8px}
+#bgwa .bgwa-aceite{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#313131;line-height:1.45;margin:6px 0 14px;cursor:pointer}
+#bgwa .bgwa-aceite input{margin-top:2px;width:16px;height:16px;flex:0 0 16px;accent-color:#000}
+#bgwa .bgwa-acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
+#bgwa .bgwa-btn{font-family:inherit;font-size:14px;font-weight:600;color:#fff;background:#000;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+#bgwa .bgwa-btn:hover{background:#313131;color:#fff}
+#bgwa .bgwa-btn svg{width:18px;height:18px;fill:currentColor}
+#bgwa .bgwa-voltar{background:none;border:0;color:#6b6b6b;font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+#bgwa .bgwa-isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* o botão do pop-up do RD sai de cena: o código de monitoramento do RD continua no site */
+[class*="rdstation-popup-position"].floating-button,.rdstation-popup-js-floating-button,.bricks--floating--button{display:none!important}
+@media (max-width:767px){#bgwa-fab{right:14px;bottom:14px;width:56px;height:56px}#bgwa{right:10px;left:10px;bottom:80px;width:auto;max-height:calc(100vh - 96px)}}
+@media (prefers-reduced-motion:reduce){#bgwa-fab,#bgwa.aberto{transition:none;animation:none}}
+</style>
+<script>
+(function () {
+  if (window.__bgwa) return;
+  window.__bgwa = 1;
+  if (/^\/trabalhe-conosco\/?$/.test(location.pathname)) return;
+
+  var ENDPOINT = "https://rqhxjargztjjhdqcvdyn.supabase.co/functions/v1/botao-whatsapp-lead?cliente=bonardi";
+  var WA = "554136081551"; // número do WhatsApp da Bonardi no RD Atendimento (o mesmo do pop-up do RD)
+  var LOGO = "https://bonardi.com.br/wp-content/uploads/2024/01/logotipo-bonardi-branco.svg";
+  var teste = /[?&]bgcom_teste=1/.test(location.search);
+  var UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+  var TIPOS = [["marcenaria", "Marcenaria ou movelaria"], ["arquitetura", "Arquitetura ou design de interiores"], ["industria", "Indústria de móveis"],
+    ["distribuidor", "Revenda ou distribuidor"], ["construtora", "Construtora ou incorporadora"], ["outro", "Outro tipo de empresa"]];
+  var MATERIAIS = ["Lâmina Natural", "Lâmina Premium", "Painel Ripado Flexível", "Fita de Borda de Madeira Natural", "Compensado Multilaminado",
+    "Multilaminado Flexível", "TecPainel", "Madeira Serrada", "MDF Revestido de Madeira", "Chapas personalizadas"];
+  var c = { caminho: "" };
+  var enviado = false;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (x) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]; }); }
+  var svg = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
+  var voltar = function (para) { return '<button class="bgwa-voltar" type="button" data-volta="' + para + '">Voltar</button>'; };
+
+  var html =
+    '<button id="bgwa-fab" type="button" aria-label="Falar com a Bonardi pelo WhatsApp" aria-expanded="false" aria-controls="bgwa">' + svg + "</button>" +
+    '<div id="bgwa" role="dialog" aria-modal="false" aria-labelledby="bgwa-t1">' +
+    '<div class="bgwa-topo"><img src="' + LOGO + '" alt="Bonardi Painéis de Madeira" height="26"><button class="bgwa-fechar" type="button" aria-label="Fechar">&times;</button></div>' +
+    '<div class="bgwa-corpo">' +
+    '<section class="bgwa-tela ativa" data-t="servico"><h3 id="bgwa-t1">Qual é o seu tipo de empresa?</h3>' +
+    "<p>Responda 3 perguntas rápidas e siga para a conversa com o time comercial da Bonardi.</p>" +
+    TIPOS.map(function (t) { return '<button class="bgwa-op" type="button" data-c="' + t[0] + '">' + esc(t[1]) + "</button>"; }).join("") +
+    '<div class="bgwa-outros"><button class="bgwa-op sec" type="button" data-c="cliente">Já sou cliente Bonardi</button>' +
+    '<a class="bgwa-op sec" data-saida="trabalhe" href="/trabalhe-conosco/">Quero trabalhar na Bonardi</a></div></section>' +
+    '<section class="bgwa-tela" data-t="contato"><div class="bgwa-passo">Passo 1 de 3</div><h3>Como podemos te chamar?</h3>' +
+    '<label class="bgwa-rot" for="bgwa-nome">Nome</label><input class="bgwa-in" id="bgwa-nome" type="text" autocomplete="name" placeholder="Nome e sobrenome">' +
+    '<label class="bgwa-rot" for="bgwa-email">E-mail</label><input class="bgwa-in" id="bgwa-email" type="email" autocomplete="email" placeholder="nome@empresa.com.br">' +
+    '<label class="bgwa-rot" for="bgwa-tel">WhatsApp com DDD</label><input class="bgwa-in" id="bgwa-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999">' +
+    '<input class="bgwa-isca" id="bgwa-site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" data-prox="contato">Continuar</button>' + voltar("servico") + "</div></section>" +
+    '<section class="bgwa-tela" data-t="empresa"><div class="bgwa-passo">Passo 2 de 3</div><h3>Qual é a sua empresa?</h3>' +
+    "<p>A Bonardi é indústria e atende empresas com CNPJ.</p>" +
+    '<label class="bgwa-rot" for="bgwa-emp">Empresa</label><input class="bgwa-in" id="bgwa-emp" type="text" autocomplete="organization" placeholder="Razão social ou nome fantasia">' +
+    '<label class="bgwa-rot" for="bgwa-cnpj">CNPJ</label><input class="bgwa-in" id="bgwa-cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00">' +
+    '<label class="bgwa-rot" for="bgwa-uf">Estado</label><select class="bgwa-in" id="bgwa-uf"><option value="">Selecione</option>' + UFS.map(function (u) { return "<option>" + u + "</option>"; }).join("") + "</select>" +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" data-prox="empresa">Continuar</button>' + voltar("contato") + "</div></section>" +
+    '<section class="bgwa-tela" data-t="material"><div class="bgwa-passo">Passo 3 de 3</div><h3>Qual material deseja orçar?</h3>' +
+    '<div data-grupo="material">' + MATERIAIS.map(function (m) { return '<button class="bgwa-op" type="button" data-v="' + esc(m) + '">' + esc(m) + "</button>"; }).join("") + "</div>" +
+    '<div class="bgwa-acoes">' + voltar("empresa") + "</div></section>" +
+    '<section class="bgwa-tela" data-t="envio"><h3>Tudo certo</h3><p id="bgwa-resumo"></p>' +
+    '<label class="bgwa-aceite"><input type="checkbox" id="bgwa-aceite"><span>Quero receber contato da Bonardi sobre este orçamento e autorizo o uso dos meus dados para esse atendimento.</span></label>' +
+    '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" id="bgwa-ir">' + svg + 'Abrir conversa no WhatsApp</button><button class="bgwa-voltar" type="button" id="bgwa-volta-det">Voltar</button></div></section>' +
+    '<section class="bgwa-tela" data-t="fim"><h3>Conversa aberta</h3><p>Seus dados chegaram ao time comercial da Bonardi. Se o WhatsApp não abriu, use o botão abaixo.</p>' +
+    '<div class="bgwa-acoes"><a class="bgwa-btn" id="bgwa-link" target="_blank" rel="noopener" href="#">' + svg + "Abrir o WhatsApp</a></div></section>" +
+    '<section class="bgwa-tela" data-t="cliente"><h3>Que bom falar com você!</h3><p>Para pedidos em andamento, entregas e boletos, fale com o atendimento da Bonardi pelo WhatsApp.</p>' +
+    '<div class="bgwa-acoes"><a class="bgwa-btn" data-saida="cliente" target="_blank" rel="noopener" href="https://wa.me/' + WA + "?text=" + encodeURIComponent("Olá, estive no site. Já sou cliente Bonardi e preciso de ajuda.") + '">' + svg + "Abrir o WhatsApp</a>" + voltar("servico") + "</div></section>" +
+    "</div></div>";
+
+  function $(id) { return document.getElementById(id); }
+  function tela(t) {
+    var ts = document.querySelectorAll("#bgwa .bgwa-tela");
+    for (var i = 0; i < ts.length; i++) ts[i].classList.toggle("ativa", ts[i].getAttribute("data-t") === t);
+    var ativa = document.querySelector("#bgwa .bgwa-tela.ativa");
+    var foco = ativa && ativa.querySelector("input:not(.bgwa-isca),select,button");
+    if (foco) { try { foco.focus({ preventScroll: true }); } catch (e) { foco.focus(); } }
+  }
+  function erro(t, msg) { var el = document.querySelector('#bgwa .bgwa-tela[data-t="' + t + '"] .bgwa-erro'); if (el) el.textContent = msg || ""; return !msg; }
+  function abrirCaixa() { $("bgwa").classList.add("aberto"); $("bgwa-fab").setAttribute("aria-expanded", "true"); tela(document.querySelector("#bgwa .bgwa-tela.ativa").getAttribute("data-t")); evento("whatsapp_botao_aberto", {}); }
+  function fechar() { $("bgwa").classList.remove("aberto"); $("bgwa-fab").setAttribute("aria-expanded", "false"); $("bgwa-fab").focus(); }
+  function evento(nome, extra) {
+    try { window.dataLayer = window.dataLayer || []; var o = { event: nome }; for (var k in extra) o[k] = extra[k]; window.dataLayer.push(o); } catch (e) {}
+  }
+  function cnpjOk(v) {
+    v = String(v).replace(/\D/g, "");
+    if (v.length !== 14 || /^(\d)\1{13}$/.test(v)) return false;
+    function dv(b) { var p = b.length - 7, s = 0; for (var i = b.length; i >= 1; i--) { s += +b.charAt(b.length - i) * p--; if (p < 2) p = 9; } var r = s % 11; return r < 2 ? 0 : 11 - r; }
+    return dv(v.substring(0, 12)) === +v.charAt(12) && dv(v.substring(0, 13)) === +v.charAt(13);
+  }
+  function utms() {
+    var o = {}, nomes = "utm_source utm_medium utm_campaign utm_content utm_term gclid fbclid".split(" "), q = location.search;
+    for (var i = 0; i < nomes.length; i++) { var m = q.match(new RegExp("[?&]" + nomes[i] + "=([^&]*)")); if (m) { try { o[nomes[i]] = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {} } }
+    return o;
+  }
+  function rdtrk() { var m = document.cookie.match(/(?:^|; )rdtrk=([^;]+)/); if (!m) return ""; try { return JSON.parse(decodeURIComponent(m[1])).id || ""; } catch (e) { return ""; } }
+  function limpa(v) { return String(v || "").replace(/^\s+|\s+$/g, ""); }
+  function tipoNome() { for (var i = 0; i < TIPOS.length; i++) if (TIPOS[i][0] === c.caminho) return TIPOS[i][1]; return ""; }
+  function resumo() {
+    $("bgwa-resumo").textContent = c.empresa + " (" + c.uf + "), " + tipoNome().toLowerCase() + ": orçamento de " + c.material + ". Ao continuar, abrimos o WhatsApp com essa mensagem pronta para você enviar.";
+    tela("envio");
+  }
+  function proximo(t) {
+    if (t === "contato") {
+      c.nome = limpa($("bgwa-nome").value); c.email = $("bgwa-email").value.replace(/\s+/g, "").toLowerCase(); c.telefone = $("bgwa-tel").value.replace(/\D/g, "");
+      if (c.nome.length < 2) return erro(t, "Digite o seu nome.");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return erro(t, "Digite um e-mail válido.");
+      if (c.telefone.length < 10 || c.telefone.length > 11) return erro(t, "Digite o WhatsApp com DDD.");
+      erro(t, ""); tela("empresa");
+    } else if (t === "empresa") {
+      c.empresa = limpa($("bgwa-emp").value); c.cnpj = $("bgwa-cnpj").value.replace(/\D/g, ""); c.uf = $("bgwa-uf").value;
+      if (c.empresa.length < 2) return erro(t, "Digite o nome da empresa.");
+      if (!cnpjOk(c.cnpj)) return erro(t, "CNPJ inválido. Confira os números.");
+      if (!c.uf) return erro(t, "Selecione o estado.");
+      erro(t, ""); tela("material");
+    }
+  }
+  function abrir() {
+    if (!$("bgwa-aceite").checked) return erro("envio", "Marque o aceite para continuar.");
+    erro("envio", "");
+    var link = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Olá, estive no site e gostaria de um orçamento de " + c.material + ". Sou " + c.nome + ", da " + c.empresa + " (" + c.uf + "), " + tipoNome().toLowerCase() + ".");
+    $("bgwa-link").href = link;
+    if (!enviado) {
+      enviado = true;
+      var corpo = { caminho: c.caminho, nome: c.nome, email: c.email, telefone: c.telefone, empresa: c.empresa, cnpj: c.cnpj, uf: c.uf, produtos: c.material,
+        pagina: location.href, utm: utms(), rdtrk: rdtrk(), visita: window.__bgVisita ? window.__bgVisita() : null, teste: teste, site: $("bgwa-site").value };
+      try { fetch(ENDPOINT, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) }); } catch (e) {}
+      evento(teste ? "lead_whatsapp_teste" : "lead_whatsapp", { caminho: c.caminho, material: c.material });
+      if (!teste) { try { if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "whatsapp_" + c.caminho }); } catch (e) {} }
+    }
+    tela("fim");
+    if (!teste) { var w = null; try { w = window.open(link, "_blank"); } catch (e) {} if (!w) setTimeout(function () { location.href = link; }, 350); }
+  }
+
+  function montar() {
+    if ($("bgwa-fab")) return;
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    while (d.firstChild) document.body.appendChild(d.firstChild);
+    var caixa = $("bgwa");
+    $("bgwa-fab").addEventListener("click", function () { if (caixa.classList.contains("aberto")) fechar(); else abrirCaixa(); });
+    caixa.querySelector(".bgwa-fechar").addEventListener("click", fechar);
+    document.addEventListener("keydown", function (e) {
+      if (!caixa.classList.contains("aberto")) return;
+      if (e.key === "Escape") fechar();
+      if (e.key === "Enter" && e.target.tagName === "INPUT") { var b = caixa.querySelector(".bgwa-tela.ativa [data-prox]"); if (b) { e.preventDefault(); b.click(); } }
+    });
+    $("bgwa-cnpj").addEventListener("input", function () {
+      var v = this.value.replace(/\D/g, "").slice(0, 14);
+      this.value = v.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+    });
+    $("bgwa-tel").addEventListener("input", function () {
+      var v = this.value.replace(/\D/g, "").replace(/^0+/, "");
+      if (v.length > 11 && v.substring(0, 2) === "55") v = v.substring(2);
+      v = v.slice(0, 11);
+      this.value = v.length > 10 ? v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3") : v.replace(/^(\d{2})(\d{0,4})(\d{0,4}).*/, "($1) $2-$3").replace(/-$/, "");
+    });
+    $("bgwa-ir").addEventListener("click", abrir);
+    $("bgwa-volta-det").addEventListener("click", function () { tela("material"); });
+    caixa.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button,a") : null;
+      if (!b || !caixa.contains(b)) return;
+      var caminho = b.getAttribute("data-c");
+      if (caminho) {
+        c = { caminho: caminho };
+        var marcadas = caixa.querySelectorAll(".bgwa-op.marcada");
+        for (var i = 0; i < marcadas.length; i++) marcadas[i].classList.remove("marcada");
+        tela(caminho === "cliente" ? "cliente" : "contato");
+      } else if (b.getAttribute("data-prox")) proximo(b.getAttribute("data-prox"));
+      else if (b.getAttribute("data-volta")) tela(b.getAttribute("data-volta"));
+      else if (b.getAttribute("data-saida")) evento("whatsapp_" + b.getAttribute("data-saida"), {});
+      else if (b.getAttribute("data-v")) {
+        var irmas = b.parentNode.querySelectorAll(".bgwa-op");
+        for (var j = 0; j < irmas.length; j++) irmas[j].classList.remove("marcada");
+        b.classList.add("marcada");
+        c.material = b.getAttribute("data-v");
+        setTimeout(resumo, 160);
+      }
+    });
+  }
+  // Botões e ícones de WhatsApp das páginas (antes abriam o pop-up do RD) abrem este botão.
+  document.addEventListener("click", function (e) {
+    var alvo = e.target.closest ? e.target.closest('.elementor-button:has(svg[class*="whatsapp"]),li:has(svg[class*="whatsapp"]),a[href*="wa.me/554136081551"],a[href*="whatsapp.com/send?phone=554136081551"]') : null;
+    if (!alvo || !$("bgwa") || $("bgwa").contains(alvo)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!$("bgwa").classList.contains("aberto")) abrirCaixa();
+  }, true);
+  if (document.body) montar(); else document.addEventListener("DOMContentLoaded", montar);
+})();
+</script>
