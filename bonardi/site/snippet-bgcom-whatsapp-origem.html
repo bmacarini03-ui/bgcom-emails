@@ -85,6 +85,9 @@
     ["distribuidor", "Revenda ou distribuidor"], ["construtora", "Construtora ou incorporadora"], ["outro", "Outro tipo de empresa"]];
   var MATERIAIS = ["Lâmina Natural", "Lâmina Premium", "Painel Ripado Flexível", "Fita de Borda de Madeira Natural", "Compensado Multilaminado",
     "Multilaminado Flexível", "TecPainel", "Madeira Serrada", "MDF Revestido de Madeira", "Chapas personalizadas"];
+  // Cliente da casa (23/12/2026): identifica pela empresa e CNPJ, como todo contato, e diz o motivo.
+  var MOTIVOS = ["Novo pedido ou orçamento", "Pedido em andamento ou entrega", "Financeiro ou boleto", "Assistência ou reclamação"];
+  var NOVO_PEDIDO = MOTIVOS[0];
   var c = { caminho: "" };
   var enviado = false;
 
@@ -114,16 +117,17 @@
     '<label class="bgwa-rot" for="bgwa-cnpj">CNPJ</label><input class="bgwa-in" id="bgwa-cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00">' +
     '<label class="bgwa-rot" for="bgwa-uf">Estado</label><select class="bgwa-in" id="bgwa-uf"><option value="">Selecione</option>' + UFS.map(function (u) { return "<option>" + u + "</option>"; }).join("") + "</select>" +
     '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" data-prox="empresa">Continuar</button>' + voltar("contato") + "</div></section>" +
-    '<section class="bgwa-tela" data-t="material"><div class="bgwa-passo">Passo 3 de 3</div><h3>Qual material deseja orçar?</h3>' +
+    '<section class="bgwa-tela" data-t="material"><div class="bgwa-passo" id="bgwa-passo-mat">Passo 3 de 3</div><h3>Qual material deseja orçar?</h3>' +
     '<div data-grupo="material">' + MATERIAIS.map(function (m) { return '<button class="bgwa-op" type="button" data-v="' + esc(m) + '">' + esc(m) + "</button>"; }).join("") + "</div>" +
     '<div class="bgwa-acoes">' + voltar("empresa") + "</div></section>" +
     '<section class="bgwa-tela" data-t="envio"><h3>Tudo certo</h3><p id="bgwa-resumo"></p>' +
-    '<label class="bgwa-aceite"><input type="checkbox" id="bgwa-aceite"><span>Quero receber contato da Bonardi sobre este orçamento e autorizo o uso dos meus dados para esse atendimento.</span></label>' +
+    '<label class="bgwa-aceite"><input type="checkbox" id="bgwa-aceite"><span>Quero receber contato da Bonardi sobre este atendimento e autorizo o uso dos meus dados para esse atendimento.</span></label>' +
     '<div class="bgwa-erro"></div><div class="bgwa-acoes"><button class="bgwa-btn" type="button" id="bgwa-ir">' + svg + 'Abrir conversa no WhatsApp</button><button class="bgwa-voltar" type="button" id="bgwa-volta-det">Voltar</button></div></section>' +
     '<section class="bgwa-tela" data-t="fim"><h3>Conversa aberta</h3><p>Seus dados chegaram ao time comercial da Bonardi. Se o WhatsApp não abriu, use o botão abaixo.</p>' +
     '<div class="bgwa-acoes"><a class="bgwa-btn" id="bgwa-link" target="_blank" rel="noopener" href="#">' + svg + "Abrir o WhatsApp</a></div></section>" +
-    '<section class="bgwa-tela" data-t="cliente"><h3>Que bom falar com você!</h3><p>Para pedidos em andamento, entregas e boletos, fale com o atendimento da Bonardi pelo WhatsApp.</p>' +
-    '<div class="bgwa-acoes"><a class="bgwa-btn" data-saida="cliente" target="_blank" rel="noopener" href="https://wa.me/' + WA + "?text=" + encodeURIComponent("Olá, estive no site. Já sou cliente Bonardi e preciso de ajuda.") + '">' + svg + "Abrir o WhatsApp</a>" + voltar("servico") + "</div></section>" +
+    '<section class="bgwa-tela" data-t="motivo"><div class="bgwa-passo">Passo 3</div><h3>Como podemos ajudar?</h3>' +
+    '<div data-grupo="motivo">' + MOTIVOS.map(function (m) { return '<button class="bgwa-op" type="button" data-m="' + esc(m) + '">' + esc(m) + "</button>"; }).join("") + "</div>" +
+    '<div class="bgwa-acoes">' + voltar("empresa") + "</div></section>" +
     "</div></div>";
 
   function $(id) { return document.getElementById(id); }
@@ -154,8 +158,10 @@
   function rdtrk() { var m = document.cookie.match(/(?:^|; )rdtrk=([^;]+)/); if (!m) return ""; try { return JSON.parse(decodeURIComponent(m[1])).id || ""; } catch (e) { return ""; } }
   function limpa(v) { return String(v || "").replace(/^\s+|\s+$/g, ""); }
   function tipoNome() { for (var i = 0; i < TIPOS.length; i++) if (TIPOS[i][0] === c.caminho) return TIPOS[i][1]; return ""; }
+  function ehCliente() { return c.caminho === "cliente"; }
   function resumo() {
-    $("bgwa-resumo").textContent = c.empresa + " (" + c.uf + "), " + tipoNome().toLowerCase() + ": orçamento de " + c.material + ". Ao continuar, abrimos o WhatsApp com essa mensagem pronta para você enviar.";
+    var oque = ehCliente() ? "cliente Bonardi, " + c.motivo.toLowerCase() + (c.material ? " (" + c.material + ")" : "") : tipoNome().toLowerCase() + ": orçamento de " + c.material;
+    $("bgwa-resumo").textContent = c.empresa + " (" + c.uf + "), " + oque + ". Ao continuar, abrimos o WhatsApp com essa mensagem pronta para você enviar.";
     tela("envio");
   }
   function proximo(t) {
@@ -170,21 +176,44 @@
       if (c.empresa.length < 2) return erro(t, "Digite o nome da empresa.");
       if (!cnpjOk(c.cnpj)) return erro(t, "CNPJ inválido. Confira os números.");
       if (!c.uf) return erro(t, "Selecione o estado.");
-      erro(t, ""); tela("material");
+      erro(t, ""); tela(ehCliente() ? "motivo" : "material");
     }
   }
   function abrir() {
     if (!$("bgwa-aceite").checked) return erro("envio", "Marque o aceite para continuar.");
     erro("envio", "");
-    var link = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Olá, estive no site e gostaria de um orçamento de " + c.material + ". Sou " + c.nome + ", da " + c.empresa + " (" + c.uf + "), " + tipoNome().toLowerCase() + ".");
+    // Os dados vão na mensagem (pedido do Bruno, 23/12/2026): quem atende vê empresa e CNPJ sem abrir o contato no RD.
+    var cnpjFmt = c.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+    var texto = ehCliente()
+      ? "Olá! Já sou cliente Bonardi e vim pelo site.\n\n" +
+        "Motivo: " + c.motivo + "\n" +
+        "Nome: " + c.nome + "\n" +
+        "Empresa: " + c.empresa + "\n" +
+        "CNPJ: " + cnpjFmt + "\n" +
+        "Estado: " + c.uf + "\n" +
+        (c.material ? "Material: " + c.material + "\n" : "") +
+        "E-mail: " + c.email
+      : "Olá! Vim pelo site da Bonardi e gostaria de um orçamento.\n\n" +
+        "Nome: " + c.nome + "\n" +
+        "Empresa: " + c.empresa + "\n" +
+        "CNPJ: " + cnpjFmt + "\n" +
+        "Estado: " + c.uf + "\n" +
+        "Tipo de empresa: " + tipoNome() + "\n" +
+        "Material: " + c.material + "\n" +
+        "E-mail: " + c.email;
+    var link = "https://wa.me/" + WA + "?text=" + encodeURIComponent(texto);
     $("bgwa-link").href = link;
     if (!enviado) {
       enviado = true;
-      var corpo = { caminho: c.caminho, nome: c.nome, email: c.email, telefone: c.telefone, empresa: c.empresa, cnpj: c.cnpj, uf: c.uf, produtos: c.material,
+      var corpo = { caminho: c.caminho, canal: ehCliente() ? "cliente" : "", motivo: c.motivo || "", nome: c.nome, email: c.email, telefone: c.telefone, empresa: c.empresa, cnpj: c.cnpj, uf: c.uf, produtos: c.material || "",
         pagina: location.href, utm: utms(), rdtrk: rdtrk(), visita: window.__bgVisita ? window.__bgVisita() : null, teste: teste, site: $("bgwa-site").value };
       try { fetch(ENDPOINT, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) }); } catch (e) {}
-      evento(teste ? "lead_whatsapp_teste" : "lead_whatsapp", { caminho: c.caminho, material: c.material });
-      if (!teste) { try { if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "whatsapp_" + c.caminho }); } catch (e) {} }
+      // Conversão de anúncio só para quem pede orçamento; cliente pedindo entrega, boleto ou assistência não é lead.
+      var lead = !ehCliente() || c.motivo === NOVO_PEDIDO;
+      if (lead) {
+        evento(teste ? "lead_whatsapp_teste" : "lead_whatsapp", { caminho: c.caminho, material: c.material });
+        if (!teste) { try { if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "whatsapp_" + c.caminho }); } catch (e) {} }
+      } else evento("whatsapp_cliente_atendimento", { motivo: c.motivo });
     }
     tela("fim");
     if (!teste) { var w = null; try { w = window.open(link, "_blank"); } catch (e) {} if (!w) setTimeout(function () { location.href = link; }, 350); }
@@ -214,7 +243,7 @@
       this.value = v.length > 10 ? v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3") : v.replace(/^(\d{2})(\d{0,4})(\d{0,4}).*/, "($1) $2-$3").replace(/-$/, "");
     });
     $("bgwa-ir").addEventListener("click", abrir);
-    $("bgwa-volta-det").addEventListener("click", function () { tela("material"); });
+    $("bgwa-volta-det").addEventListener("click", function () { tela(ehCliente() && !c.material ? "motivo" : "material"); });
     caixa.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button,a") : null;
       if (!b || !caixa.contains(b)) return;
@@ -223,10 +252,19 @@
         c = { caminho: caminho };
         var marcadas = caixa.querySelectorAll(".bgwa-op.marcada");
         for (var i = 0; i < marcadas.length; i++) marcadas[i].classList.remove("marcada");
-        tela(caminho === "cliente" ? "cliente" : "contato");
+        tela("contato");
       } else if (b.getAttribute("data-prox")) proximo(b.getAttribute("data-prox"));
       else if (b.getAttribute("data-volta")) tela(b.getAttribute("data-volta"));
       else if (b.getAttribute("data-saida")) evento("whatsapp_" + b.getAttribute("data-saida"), {});
+      else if (b.getAttribute("data-m")) {
+        var ms = b.parentNode.querySelectorAll(".bgwa-op");
+        for (var k = 0; k < ms.length; k++) ms[k].classList.remove("marcada");
+        b.classList.add("marcada");
+        c.motivo = b.getAttribute("data-m");
+        c.material = "";
+        if (c.motivo === NOVO_PEDIDO) { $("bgwa-passo-mat").textContent = "Passo 4"; setTimeout(function () { tela("material"); }, 160); }
+        else setTimeout(resumo, 160);
+      }
       else if (b.getAttribute("data-v")) {
         var irmas = b.parentNode.querySelectorAll(".bgwa-op");
         for (var j = 0; j < irmas.length; j++) irmas[j].classList.remove("marcada");
