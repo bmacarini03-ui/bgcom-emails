@@ -1,12 +1,12 @@
-<!-- [bgcom] Simmons Curitiba Mercês: origem da visita, botão de WhatsApp qualificado e formulário de orçamento (18/12/2026). Desenvolvido por BGCOM.
+<!-- [bgcom] Simmons Curitiba Mercês: origem da visita, botão de WhatsApp qualificado e formulário de orçamento (18/12/2026; faixa de investimento em 28/12/2026). Desenvolvido por BGCOM.
      Onde fica: snippet 739 do Elementor (Custom Code), local elementor_head, prioridade 1.
      Página 666 (/solicitar-orcamento-colchao/): o bloco <div id="bgsm-form"></div> recebe o formulário montado por este script.
      Para desfazer: devolver ao snippet 739 o código guardado em backup-snippet-739-2026-12-18.json (Drive, 06 - SITE).
      Corpo enviado à função do Painel (botao-whatsapp-lead?cliente=simmons), JSON:
        canal: "" (botão) ou "orcamento-site" (formulário da página 666)
-       caminho: "colchao" | tamanho, prazo, bairro, nome, telefone (DDD + número), email (obrigatório desde 18/12, pedido do Bruno), mensagem (só no formulário)
+       caminho: "colchao" | tamanho, investimento (faixa escolhida, constante FAIXAS, desde 28/12; a função grava em dados.faixa_de_investimento), prazo, bairro, nome, telefone (DDD + número), email (obrigatório desde 18/12, pedido do Bruno), mensagem (só no formulário)
        aceite: true | lead_id (também vai no dataLayer) | pagina, utm{}, rdtrk, visita{p,u}, teste, site (campo isca, vazio)
-     dataLayer: whatsapp_botao_aberto, whatsapp_botao_etapa {etapa}, generate_lead {lead_canal, lead_id, lead_tamanho, lead_prazo, lead_bairro, user_data}.
+     dataLayer: whatsapp_botao_aberto, whatsapp_botao_etapa {etapa: tamanho | investimento | prazo | bairro | contato | fim}, generate_lead {lead_canal, lead_id, lead_tamanho, lead_investimento, lead_prazo, lead_bairro, user_data}.
      Em modo teste (?bgcom_teste=1 na URL) o evento vira generate_lead_teste e a função não manda ao RD. -->
 <script>window.__smRD=1;</script>
 <script>
@@ -116,6 +116,8 @@
   var teste = /[?&]bgcom_teste=1/.test(location.search);
   var TAMANHOS = ["Solteiro", "Casal 1,38x1,88", "Queen 1,58x1,98", "King 1,93x2,03", "Ainda não sei"]; // chaves iguais às da função do Painel (b2c.tamanhos)
   var PRAZOS = ["Esta semana", "Em até 30 dias", "Em até 3 meses"]; // chaves iguais às da função do Painel (b2c.prazos)
+  var FAIXAS = ["Até R$ 6 mil", "De R$ 6 a 10 mil", "De R$ 10 a 15 mil", "Acima de R$ 15 mil"]; // única fonte da régua de investimento (28/12/2026): o rótulo vai literal à função, que grava em dados.faixa_de_investimento e vira tag no RD. Para trocar a régua, mude só aqui.
+  var PROXIMA = { tamanho: "investimento", investimento: "prazo", prazo: "bairro" }; // ordem das telas de opções
   var BAIRROS = ["Mercês", "Batel", "Bigorrilho", "Champagnat", "Cabral", "Juvevê", "Alto da Glória", "Ahú", "São Lourenço", "Bom Retiro", "Centro Cívico", "Santa Felicidade", "Água Verde", "Jardim Social", "Hugo Lange", "Centro", "Seminário", "Campina do Siqueira", "Vista Alegre", "Pilarzinho"];
   var HORARIO = "Seg. a sex. 9h às 19h · Sáb. 10h às 17h";
 
@@ -144,6 +146,8 @@
   function telLimpo(v) { v = String(v || "").replace(/\D/g, "").replace(/^0+/, ""); if (v.length > 11 && v.substring(0, 2) === "55") v = v.substring(2); return v; }
   function tamanhoFrase(t) { return { "Solteiro": "de solteiro", "Casal 1,38x1,88": "de casal (1,38x1,88)", "Queen 1,58x1,98": "queen size (1,58x1,98)", "King 1,93x2,03": "king size (1,93x2,03)" }[t] || "e ainda não defini o tamanho"; }
   function prazoFrase(p) { return "pretendo comprar " + p.charAt(0).toLowerCase() + p.slice(1); }
+  function faixaMin(f) { return f.charAt(0).toLowerCase() + f.slice(1); }
+  function faixaFrase(f) { return "penso em investir " + faixaMin(f); }
   function userData(c) {
     var partes = c.nome.split(/\s+/);
     return { phone_number: "+55" + c.telefone, email_address: c.email, address: { first_name: partes[0], last_name: partes.slice(1).join(" "), country: "BR" } };
@@ -159,12 +163,15 @@
     var html =
       '<div class="bgsm-topo"><img src="' + LOGO + '" alt="Simmons Curitiba Mercês" width="150" height="26">' + (inline ? "" : '<button class="bgsm-fechar" type="button" aria-label="Fechar">&times;</button>') + "</div>" +
       '<div class="bgsm-corpo">' +
-      '<section class="bgsm-tela ativa" data-t="tamanho"><div class="bgsm-passo">Pergunta 1 de 3</div><h3 id="' + id("t1") + '">Qual tamanho de colchão você procura?</h3>' +
-      "<p>" + (inline ? "Três perguntas rápidas e o consultor já chega com as linhas certas para você." : "Responda 3 perguntas rápidas e siga para a conversa com um consultor da loja.") + "</p>" +
+      '<section class="bgsm-tela ativa" data-t="tamanho"><div class="bgsm-passo">Pergunta 1 de 4</div><h3 id="' + id("t1") + '">Qual tamanho de colchão você procura?</h3>' +
+      "<p>" + (inline ? "Quatro perguntas rápidas e o consultor já chega com as linhas certas para você." : "Responda 4 perguntas rápidas e siga para a conversa com um consultor da loja.") + "</p>" +
       opcoes(TAMANHOS, "tamanho") + "</section>" +
-      '<section class="bgsm-tela" data-t="prazo"><div class="bgsm-passo">Pergunta 2 de 3</div><h3>Para quando é a compra?</h3>' +
-      opcoes(PRAZOS, "prazo") + '<div class="bgsm-acoes">' + voltar("tamanho") + "</div></section>" +
-      '<section class="bgsm-tela" data-t="bairro"><div class="bgsm-passo">Pergunta 3 de 3</div><h3>Em que bairro você mora?</h3>' +
+      '<section class="bgsm-tela" data-t="investimento"><div class="bgsm-passo">Pergunta 2 de 4</div><h3>Quanto você pensa em investir?</h3>' +
+      "<p>Ajuda o consultor a selecionar as linhas certas antes da conversa.</p>" +
+      opcoes(FAIXAS, "investimento") + '<div class="bgsm-acoes">' + voltar("tamanho") + "</div></section>" +
+      '<section class="bgsm-tela" data-t="prazo"><div class="bgsm-passo">Pergunta 3 de 4</div><h3>Para quando é a compra?</h3>' +
+      opcoes(PRAZOS, "prazo") + '<div class="bgsm-acoes">' + voltar("investimento") + "</div></section>" +
+      '<section class="bgsm-tela" data-t="bairro"><div class="bgsm-passo">Pergunta 4 de 4</div><h3>Em que bairro você mora?</h3>' +
       "<p>Ajuda o consultor a orientar a entrega e a visita à loja.</p>" +
       '<label class="bgsm-rot" for="' + id("bairro") + '">Bairro</label><input class="bgsm-in" id="' + id("bairro") + '" type="text" autocomplete="address-level3" maxlength="60" list="' + id("bairros") + '" placeholder="Ex.: Mercês">' +
       '<datalist id="' + id("bairros") + '">' + BAIRROS.map(function (b) { return '<option value="' + esc(b) + '">'; }).join("") + "</datalist>" +
@@ -197,11 +204,15 @@
     function erro(t, msg) { var el = raiz.querySelector('.bgsm-tela[data-t="' + t + '"] .bgsm-erro'); if (el) el.textContent = msg || ""; return false; }
     function mensagem() {
       return (inline ? "Olá, acabei de enviar meu pedido de orçamento pelo site." : "Olá, estou no site e gostaria de iniciar um orçamento para colchão Simmons.") +
-        " Meu nome é " + c.nome + ", procuro um colchão " + tamanhoFrase(c.tamanho) + ", " + prazoFrase(c.prazo) + " e moro no bairro " + c.bairro + ".";
+        " Meu nome é " + c.nome + ", procuro um colchão " + tamanhoFrase(c.tamanho) + ", " + faixaFrase(c.investimento) + ", " + prazoFrase(c.prazo) + " e moro no bairro " + c.bairro + ".";
     }
-    function resumo() { $("resumo").textContent = "Colchão " + c.tamanho.split(" ")[0].toLowerCase() + " · " + c.prazo.toLowerCase() + " · " + c.bairro; }
+    function resumo() { $("resumo").textContent = "Colchão " + c.tamanho.split(" ")[0].toLowerCase() + " · " + faixaMin(c.investimento) + " · " + c.prazo.toLowerCase() + " · " + c.bairro; }
     function enviar() {
       if (enviado) return;
+      // As quatro perguntas são obrigatórias: se alguma ficou sem resposta, volta para ela.
+      if (!c.tamanho) return tela("tamanho");
+      if (!c.investimento) return tela("investimento");
+      if (!c.prazo) return tela("prazo");
       c.nome = limpa($("nome").value); c.telefone = telLimpo($("tel").value); c.email = limpa($("email").value).toLowerCase(); c.mensagem = inline ? limpa($("msg").value) : "";
       if (c.nome.length < 2) return erro("contato", "Digite o seu nome.");
       if (c.telefone.length < 10 || c.telefone.length > 11) return erro("contato", "Digite o celular com DDD.");
@@ -213,9 +224,9 @@
       var leadId = novoId();
       var link = "https://wa.me/" + WA + "?text=" + encodeURIComponent(mensagem());
       $("link").href = link;
-      var corpo = { canal: inline ? "orcamento-site" : "", caminho: "colchao", tamanho: c.tamanho, prazo: c.prazo, bairro: c.bairro, nome: c.nome, telefone: c.telefone, email: c.email,
+      var corpo = { canal: inline ? "orcamento-site" : "", caminho: "colchao", tamanho: c.tamanho, investimento: c.investimento, prazo: c.prazo, bairro: c.bairro, nome: c.nome, telefone: c.telefone, email: c.email,
         mensagem: c.mensagem, aceite: true, lead_id: leadId, pagina: location.href, utm: utms(), rdtrk: rdtrk(), visita: window.__bgVisita ? window.__bgVisita() : null, teste: teste, site: $("site").value };
-      var dados = { lead_canal: inline ? "site" : "whatsapp", lead_id: leadId, lead_tamanho: c.tamanho, lead_prazo: c.prazo, lead_bairro: c.bairro, user_data: userData(c) };
+      var dados = { lead_canal: inline ? "site" : "whatsapp", lead_id: leadId, lead_tamanho: c.tamanho, lead_investimento: c.investimento, lead_prazo: c.prazo, lead_bairro: c.bairro, user_data: userData(c) };
       var p;
       try { p = fetch(ENDPOINT, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) }); } catch (e) { p = Promise.reject(e); }
       if (inline) {
@@ -252,7 +263,7 @@
         var irmas = b.parentNode.querySelectorAll(".bgsm-op");
         for (var i = 0; i < irmas.length; i++) irmas[i].classList.toggle("marcada", irmas[i] === b);
         c[grupo] = v;
-        setTimeout(function () { tela(grupo === "tamanho" ? "prazo" : "bairro"); }, 140);
+        setTimeout(function () { tela(PROXIMA[grupo]); }, 140);
       } else if (b.getAttribute("data-prox") === "bairro") {
         c.bairro = limpa($("bairro").value);
         if (c.bairro.length < 2) return erro("bairro", "Digite o bairro.");
